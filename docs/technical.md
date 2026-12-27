@@ -235,6 +235,8 @@ Cloudflare Dashboard 的 **Workers Builds** 连接仓库后使用：
 | Deploy command | `npx wrangler deploy` |
 | Preview command | `npx wrangler versions upload` |
 
+修改 **Production branch** 只会影响之后的新构建，不会把已经存在的构建改为从新分支构建；对旧构建点击 **Retry** 仍会重试它原来的提交。切换为 `deploy` 后，需要向 `deploy` 合并/推送一条新的提交，Cloudflare 才会创建一条 production branch 为 `deploy` 的新构建。看到新构建后再确认部署结果，不要继续重试旧的 `master` 构建。
+
 Cloudflare 从域名根路径提供站点，因此 Build variables 必须添加 `NEXT_PUBLIC_BASE_PATH=/`，覆盖 GitHub Pages 使用的 `/huyuloong` 前缀。首次部署拿到 Cloudflare 的正式地址后，可再设置 `NEXT_PUBLIC_SITE_URL` 为完整的 `https://…` 地址。不要填写 GitHub Pages 的 `/huyuloong/` 作为 Cloudflare 的 base path。
 
 `wrangler` 已锁定在 `devDependencies`，`pnpm-workspace.yaml` 允许其 `esbuild` 与 `workerd` 安装脚本，确保 Cloudflare 构建环境可以直接执行 `npx wrangler deploy`。
