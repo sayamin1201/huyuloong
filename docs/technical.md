@@ -126,7 +126,20 @@ basePath: resolveBasePath(process.env),
 
 ### 工作流
 
-`.github/workflows/deploy.yml` 在推送到 `main` / `master` 或手动触发时运行：
+`.github/workflows/deploy.yml` 只在推送到 `deploy` 分支时自动运行。`master` 是开发分支，推送到 `master` 不会触发部署；工作流不再提供 `workflow_dispatch` 手动入口。
+
+部署分支的日常用法：
+
+```bash
+git switch deploy
+git add .
+git commit -m "content: update site"
+git push origin deploy
+```
+
+仓库的 `github-pages` environment 只允许 `deploy` 分支部署。如果从其他分支运行部署，环境分支策略会阻止发布。
+
+工作流依次执行：
 
 1. Checkout 仓库
 2. 安装 pnpm 与 Node.js 22，并缓存 pnpm 依赖
@@ -141,7 +154,7 @@ basePath: resolveBasePath(process.env),
 
 ### 首次启用
 
-在 GitHub 仓库打开 **Settings → Pages → Build and deployment**，把 **Source** 设置为 **GitHub Actions**。之后推送到 `main` 或 `master`，或在 **Actions** 页面手动运行 **Deploy to GitHub Pages**。
+在 GitHub 仓库打开 **Settings → Pages → Build and deployment**，把 **Source** 设置为 **GitHub Actions**。之后推送到 `deploy` 分支即可自动构建并发布。
 
 ### 路径规则
 
