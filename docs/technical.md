@@ -56,16 +56,18 @@ pnpm dev
 │  │  ├─ contact/page.tsx         # 联系独立页
 │  │  └─ icon.svg                 # 站点图标
 │  ├─ components/
-│  │  ├─ site-header.tsx          # 固定导航、移动菜单、当前页面高亮
-│  │  ├─ site-header.module.css   # 导航样式
-│  │  ├─ site-footer.tsx          # 首页与子页面共用页脚
-│  │  ├─ subpage-shell.tsx        # 子页面外壳与「返回首页」
-│  │  ├─ subpage-shell.module.css # 子页面外壳样式
-│  │  ├─ about-section.tsx        # 首页 / 子页面复用的内容区块
-│  │  ├─ now-section.tsx
-│  │  ├─ writing-section.tsx
-│  │  ├─ contact-section.tsx
-│  │  └─ page-effects.tsx         # 滚动显现（IntersectionObserver）
+│  │  ├─ about-section/index.tsx  # 首页 / 子页面复用的内容区块
+│  │  ├─ contact-section/index.tsx
+│  │  ├─ now-section/index.tsx
+│  │  ├─ writing-section/index.tsx
+│  │  ├─ page-effects/index.tsx   # 滚动显现（IntersectionObserver）
+│  │  ├─ site-footer/index.tsx    # 首页与子页面共用页脚
+│  │  ├─ site-header/
+│  │  │  ├─ index.tsx             # 固定导航、移动菜单、当前页面高亮
+│  │  │  └─ site-header.module.css
+│  │  └─ subpage-shell/
+│  │     ├─ index.tsx             # 子页面外壳与「返回首页」
+│  │     └─ subpage-shell.module.css
 │  ├─ config/deployment.ts        # basePath 与站点 URL 推导
 │  └─ data/site.ts                # 页面文案与占位资料
 ├─ AGENTS.md                      # AI 开发约束
@@ -78,7 +80,8 @@ pnpm dev
 ### 内容与样式
 
 - 修改姓名、简介、近况、导航和邮箱时，优先编辑 `src/data/site.ts`，不要把文案散落在组件中。
-- 首页结构在 `src/app/page.tsx`，内容区块在 `src/components/*-section.tsx`，共享样式在 `src/app/page.module.css`。
+- 首页结构在 `src/app/page.tsx`，内容区块在 `src/components/*-section/index.tsx`，共享样式在 `src/app/page.module.css`。
+- `src/components/` 采用“一个组件一个目录”：目录名保持 kebab-case，入口统一为 `index.tsx`，组件专属样式放同目录的 `<name>.module.css`。外部通过 `@/components/<name>` 导入（解析到目录入口）；不要把组件文件重新平铺到 `components/` 根目录。
 - 顶部导航的 `href` 指向 `/about/`、`/now/`、`/writing/`、`/contact/` 等独立路由，不要改回 `#about` 这类页内锚点；所有站内跳转使用 `next/link` 以自动适配 `basePath`。
 - 左上角品牌与子页面的「返回首页」都指向 `/`；子页面用 `SubpageShell` 包裹，并向复用的 Section 组件传入 `headingLevel="h1"`，首页保持 `h2`，每页只有一个 `h1`。
 - 全局颜色、字体、间距等变量集中在 `src/app/globals.css`。样式以 CSS 变量和 CSS Modules 为主，Tailwind CSS v4 仅作为已有基础能力保留。

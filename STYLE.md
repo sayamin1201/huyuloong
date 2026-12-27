@@ -162,10 +162,10 @@
 - 设计 token 与全局样式：`src/app/globals.css`
 - 首页布局与样式：`src/app/page.tsx`、`src/app/page.module.css`
 - 独立页面路由：`src/app/about/page.tsx`、`src/app/now/page.tsx`、`src/app/writing/page.tsx`、`src/app/contact/page.tsx`
-- 复用内容区块：`src/components/about-section.tsx`、`now-section.tsx`、`writing-section.tsx`、`contact-section.tsx`
-- 子页面外壳 / 页脚：`src/components/subpage-shell.tsx`、`src/components/subpage-shell.module.css`、`src/components/site-footer.tsx`
-- 导航 / 移动菜单 / 当前页面高亮：`src/components/site-header.tsx`、`src/components/site-header.module.css`
-- 滚动显现：`src/components/page-effects.tsx`
+- 复用内容区块：`src/components/about-section/index.tsx`、`now-section/index.tsx`、`writing-section/index.tsx`、`contact-section/index.tsx`
+- 子页面外壳 / 页脚：`src/components/subpage-shell/index.tsx`、`src/components/subpage-shell/subpage-shell.module.css`、`src/components/site-footer/index.tsx`
+- 导航 / 移动菜单 / 当前页面高亮：`src/components/site-header/index.tsx`、`src/components/site-header/site-header.module.css`
+- 滚动显现：`src/components/page-effects/index.tsx`
 - 字体：`src/app/fonts.ts`、`src/app/fonts/*.woff2`
 - 可见文案：`src/data/site.ts`
 - 站点图标：`src/app/icon.svg`
