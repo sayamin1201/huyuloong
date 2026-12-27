@@ -1,8 +1,8 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import PageEffects from "./page-effects";
-import SiteFooter from "./site-footer";
-import SiteHeader from "./site-header";
+import PageEffects from "../page-effects";
+import SiteFooter from "../site-footer";
+import SiteHeader from "../site-header";
 import styles from "./subpage-shell.module.css";
 
 export default function SubpageShell({ children }: { children: ReactNode }) {

@@ -72,7 +72,7 @@ pnpm verify     # 依次执行 lint、build、check:export
 | 想改什么 | 先看哪里 |
 | --- | --- |
 | 姓名、简介、近况、邮箱、导航 | `src/data/site.ts` |
-| 首页 / 独立页面 / 区块组件 | `src/app/page.tsx`、`src/app/*/page.tsx`、`src/components/*-section.tsx` |
+| 首页 / 独立页面 / 区块组件 | `src/app/page.tsx`、`src/app/*/page.tsx`、`src/components/*-section/index.tsx` |
 | 首页视觉与响应式 | `src/app/page.module.css`、`src/app/globals.css` |
 | 字体、颜色、圆角、间距 token | `src/app/globals.css` |
 | 页面标题、描述、Open Graph | `src/app/layout.tsx` |
