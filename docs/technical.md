@@ -1,0 +1,174 @@
+# huyuloong-person 技术文档
+
+本文档面向维护者和协作者，说明项目的开发方式、静态导出原理与 GitHub Pages 部署流程。对外介绍见仓库根目录的 `README.md`，AI 协作约束见 `../AGENTS.md`。
+
+## 1. 项目概览
+
+- **框架**：Next.js 16.5.3（App Router）+ React 19 + TypeScript（strict）
+- **包管理器**：pnpm 11（版本写在 `package.json` 的 `packageManager` 字段）
+- **运行环境**：Node.js 22 及以上
+- **交付形态**：纯静态 HTML、CSS 与 JavaScript，输出到 `out/`
+- **目标平台**：GitHub Pages，同时兼容用户站点和项目站点
+- **当前页面**：单页个人总页面，包含首屏、关于、近况、文章空状态和联系区
+
+> 页面中的人名、简介、邮箱和示例近况都是占位内容。它们集中在 `src/data/site.ts`，正式发布前请统一替换。
+
+## 2. 本地开发
+
+在项目根目录执行：
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+打开 <http://localhost:3000>。常用命令：
+
+| 命令 | 作用 |
+| --- | --- |
+| `pnpm dev` | 启动本地开发服务器 |
+| `pnpm lint` | 运行 ESLint |
+| `pnpm build` | 类型检查并静态导出到 `out/` |
+| `pnpm check:export` | 检查导出 HTML 的资源、路径、锚点和基础语义 |
+| `pnpm verify` | 依次执行 lint、build 和 check:export |
+
+静态导出模式不使用 `next start`。本地查看构建产物时，用任意静态文件服务器托管 `out/` 即可，例如 `pnpm dlx serve out`。
+
+## 3. 目录结构
+
+```text
+.
+├─ .github/workflows/deploy.yml   # GitHub Pages 构建与部署
+├─ docs/technical.md              # 本文档
+├─ scripts/check-export.mjs       # 静态导出产物自检
+├─ src/
+│  ├─ app/
+│  │  ├─ globals.css              # 全局样式重置与设计 token
+│  │  ├─ layout.tsx               # 根布局、metadata、viewport
+│  │  ├─ page.tsx                 # 个人总页面结构
+│  │  ├─ page.module.css          # 首页样式与响应式规则
+│  │  └─ icon.svg                 # 站点图标
+│  ├─ config/deployment.ts        # basePath 与站点 URL 推导
+│  └─ data/site.ts                # 页面文案与占位资料
+├─ AGENTS.md                      # AI 开发约束
+├─ next.config.ts                 # 静态导出配置
+└─ package.json
+```
+
+## 4. 开发约定
+
+### 内容与样式
+
+- 修改姓名、简介、近况、导航和邮箱时，优先编辑 `src/data/site.ts`，不要把文案散落在组件中。
+- 页面结构在 `src/app/page.tsx`，页面样式在 `src/app/page.module.css`。
+- 全局颜色、字体、间距和圆角变量集中在 `src/app/globals.css`。样式以 CSS 变量和 CSS Modules 为主，Tailwind CSS v4 仅作为已有基础能力保留。
+- 目前所有个人资料均为占位内容；在获得真实资料前不要编造个人经历、账号或联系方式。
+- 项目当前尚未建立 `STYLE.md`，视觉方向确认后应补充风格约束。
+
+### Next.js 16
+
+- 当前 Next.js 版本较新，使用相关 API 前先阅读 `node_modules/next/dist/docs/` 中的对应文档。
+- 默认使用 Server Component，仅在需要状态、事件或浏览器 API 时添加 `"use client"`。
+- `AGENTS.md` 中由 Next.js 管理的规则区块会被开发或构建过程重写，请保留这些标记区块。
+
+### 可访问性与响应式
+
+- 保留语义化的 `header`、`main`、`section`、`footer` 与正确标题层级。
+- 装饰性图形需要从辅助技术中隐藏，交互元素需要清晰的键盘焦点样式。
+- 动效需遵守 `prefers-reduced-motion`，颜色对比度应满足 WCAG AA。
+- 样式改动后至少检查 320、375、768、1024 和 1440px 宽度，确认没有横向溢出或文字遮挡。
+
+更完整的 AI 协作规则、禁止事项与完成定义见 `../AGENTS.md`。
+
+## 5. 静态导出
+
+`next.config.ts` 中的关键配置：
+
+```ts
+output: "export",
+trailingSlash: true,
+images: { unoptimized: true },
+basePath: resolveBasePath(process.env),
+```
+
+- `pnpm build` 会生成 `out/`；该目录已被 Git 忽略，不应提交。
+- `out/index.html` 是首页，`out/404.html` 是 404 页面，`out/_next/` 存放构建后的 CSS 与 JavaScript。
+- 当前版本不支持同时启用 `cacheComponents` 或 `partialPrefetching` 与静态导出，请保持关闭。
+- 不要使用依赖请求时服务器的功能，例如 cookies、headers、Server Actions、动态 rewrites/redirects、默认图片优化接口或在请求时读取数据的 Route Handler。
+- 新增站内页面路由时优先使用 `next/link`（会自动添加 `basePath`）；`public/` 下的静态资源、下载链接和手写 `<img>` / `<a>` 路径不会自动加前缀，需通过 `basePath` 拼接。
+- 动态路由在静态导出时必须提供 `generateStaticParams()`，且 `dynamicParams` 不能为 `true`。
+
+## 6. GitHub Pages 部署
+
+### 工作流
+
+`.github/workflows/deploy.yml` 在推送到 `main` / `master` 或手动触发时运行：
+
+1. Checkout 仓库
+2. 安装 pnpm 与 Node.js 22，并缓存 pnpm 依赖
+3. `pnpm install --frozen-lockfile`
+4. `pnpm lint`
+5. `pnpm build`
+6. `pnpm check:export`
+7. 配置并上传 `out/` 为 Pages artifact
+8. 由 `actions/deploy-pages` 发布
+
+工作流权限仅包含 `contents: read`、`pages: write`、`id-token: write`。
+
+### 首次启用
+
+在 GitHub 仓库打开 **Settings → Pages → Build and deployment**，把 **Source** 设置为 **GitHub Actions**。之后推送到 `main` 或 `master`，或在 **Actions** 页面手动运行 **Deploy to GitHub Pages**。
+
+### 路径规则
+
+`src/config/deployment.ts` 会依据 Actions 提供的 `GITHUB_REPOSITORY` 自动推导 `basePath`：
+
+| 仓库类型 | 公开地址 | `basePath` |
+| --- | --- | --- |
+| 用户/组织站点，仓库名为 `<owner>.github.io` | `https://<owner>.github.io/` | 空（根路径） |
+| 普通项目仓库，例如 `huyuloong-person` | `https://<owner>.github.io/huyuloong-person/` | `/huyuloong-person` |
+
+本地开发与本地构建默认使用根路径。以下 Actions 变量可覆盖默认行为：
+
+| 变量 | 用途 | 示例 |
+| --- | --- | --- |
+| `NEXT_PUBLIC_BASE_PATH` | 显式指定资源前缀；`/` 表示强制根路径 | `/huyuloong-person` 或 `/` |
+| `NEXT_PUBLIC_SITE_URL` | 覆盖 metadata 使用的公开站点地址 | `https://blog.example.com` |
+
+绑定自定义域名并部署在域名根路径时，应同时设置 `NEXT_PUBLIC_SITE_URL=https://blog.example.com` 和 `NEXT_PUBLIC_BASE_PATH=/`。
+
+### 本地模拟项目站点
+
+在 PowerShell 中模拟仓库名为 `huyuloong-person` 的 GitHub Actions 构建：
+
+```powershell
+$env:GITHUB_REPOSITORY = "sample-owner/huyuloong-person"
+pnpm build
+pnpm check:export
+Remove-Item Env:GITHUB_REPOSITORY
+```
+
+此时 `out/index.html` 中的 `/_next/...` 资源应带有 `/huyuloong-person` 前缀，`og:url` 等 metadata 也会使用对应地址。`pnpm check:export` 会把导出结果与当前环境变量推导出的 `basePath` 对比；如果两者不一致会直接报错。
+
+## 7. 导出检查
+
+`scripts/check-export.mjs` 不依赖额外包，会检查：
+
+- `out/index.html` 和 `out/404.html` 是否存在
+- 每个绝对资源引用是否能在 `out/` 中找到，并且没有越出输出目录
+- 导出的 `basePath` 是否与 `NEXT_PUBLIC_BASE_PATH` / `GITHUB_REPOSITORY` 推导结果一致
+- 页内 `#` 锚点是否都有对应的 `id`
+- 是否包含 `zh-CN` 语言标记、`main` 地标和唯一的 `h1`
+- 是否仍残留 create-next-app 默认文案
+
+提交前建议直接运行 `pnpm verify`，确保 lint、构建与导出检查全部通过。
+
+## 8. 发布前检查
+
+- 将 `src/data/site.ts` 中的占位姓名、简介、邮箱、近况替换为真实内容
+- 完成视觉方向确认并补齐风格约束
+- 确认 `pnpm verify` 通过
+- 在 GitHub 仓库启用 GitHub Actions 作为 Pages 来源
+- 查看 Actions 部署结果，并实际访问 Pages 地址检查 CSS、JavaScript、图标与页内导航
+
+仓库公开后，提交历史和仓库中的全部文件都会对所有人可见；不要在仓库里提交密钥、访问令牌、真实密码或其他私人信息。

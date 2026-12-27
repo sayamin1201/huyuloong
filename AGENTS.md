@@ -1,6 +1,6 @@
 # AGENTS.md — AI 开发约束
 
-本文件约束所有参与本仓库的 AI 编程助手。开始改动前，先阅读本文件、`README.md`；`STYLE.md` 建立后，任何视觉改动还必须先阅读它。先运行 `git status`，保留用户或其他人的未提交改动，不要覆盖、重置或批量删除不属于本次任务的内容。
+本文件约束所有参与本仓库的 AI 编程助手。开始改动前，先阅读本文件、`docs/technical.md`；`STYLE.md` 建立后，任何视觉改动还必须先阅读它。先运行 `git status`，保留用户或其他人的未提交改动，不要覆盖、重置或批量删除不属于本次任务的内容。
 
 ## 1. 项目定位与不可违背的约束
 
@@ -77,7 +77,7 @@ pnpm verify     # 依次执行 lint、build、check:export
 | 站点图标 | `src/app/icon.svg` |
 | `basePath` / 站点 URL 推导 | `src/config/deployment.ts` |
 | 导出产物自检 | `scripts/check-export.mjs` |
-| GitHub Pages 部署 | `.github/workflows/deploy.yml`、`README.md` |
+| GitHub Pages 部署 | `.github/workflows/deploy.yml`、`docs/technical.md` |
 | AI 行为约束 / 视觉约束 | `AGENTS.md` / `STYLE.md` |
 
 <!-- BEGIN:nextjs-agent-rules -->
