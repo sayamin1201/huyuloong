@@ -1,3 +1,85 @@
+# AGENTS.md — AI 开发约束
+
+本文件约束所有参与本仓库的 AI 编程助手。开始改动前，先阅读本文件、`README.md`；`STYLE.md` 建立后，任何视觉改动还必须先阅读它。先运行 `git status`，保留用户或其他人的未提交改动，不要覆盖、重置或批量删除不属于本次任务的内容。
+
+## 1. 项目定位与不可违背的约束
+
+- 这是一个中文个人博客，最终以**纯静态站点**发布在 **GitHub Pages** 的 `github.io` 域名下，不使用 Vercel、Node.js 常驻服务、数据库或云端函数。
+- `next.config.ts` 必须保持 `output: "export"`，`pnpm build` 的最终交付物是 `out/` 下的静态文件。
+- 不要重新启用 `cacheComponents` 或 `partialPrefetching`：当前 Next.js 版本明确不支持它们与静态导出同时使用。
+- 不使用依赖请求时服务器的能力：cookies、headers、Server Actions、rewrites、redirects、动态 `dynamicParams`、默认图片优化接口、在请求时读取数据的 Route Handler 等。需要交互时优先用客户端组件在浏览器内完成。
+- 不引入追踪脚本、远程字体、外部运行时接口或新的付费服务；确需第三方资源时先说明目的、隐私影响和静态导出兼容性，并得到用户同意。
+- 不捏造用户的真实姓名、经历、项目、社交账号或联系方式。未获得真实资料前，保留 `src/data/site.ts` 中明确的占位内容，并在交付说明里提醒替换。
+
+## 2. 部署目标写清楚：路径与域名
+
+部署目标是 GitHub Pages，且必须同时兼容以下两种仓库：
+
+| 仓库 | 公开地址 | 资源根路径 |
+| --- | --- | --- |
+| `<owner>.github.io`（用户/组织站点） | `https://<owner>.github.io/` | `""` |
+| 其他仓库，例如 `huyuloong-person`（项目站点） | `https://<owner>.github.io/huyuloong-person/` | `"/huyuloong-person"` |
+
+- `src/config/deployment.ts` 的 `resolveBasePath()` 在 Actions 中根据 `GITHUB_REPOSITORY` 自动判断；本地构建默认根路径。
+- 非空的 `NEXT_PUBLIC_BASE_PATH` 是显式覆盖；`/` 表示强制根路径。`src/config/deployment.ts` 的 `resolveSiteUrl()` 负责 metadata 使用的绝对地址，`NEXT_PUBLIC_SITE_URL` 可覆盖（自定义域名场景）。
+- 自定义域名部署在域名根路径时，应同时设置 `NEXT_PUBLIC_SITE_URL` 与 `NEXT_PUBLIC_BASE_PATH=/`；不要只改其中一个而让资源路径与 metadata 不一致。
+- 不要硬编码用户名、仓库名或域名。不要假设站点一定在根路径：站内路由用 `next/link`（会自动加 `basePath`），但 `public/` 下的静态资源、下载链接、`<img>` / `<a>` 手写路径、Open Graph 图片等不会自动加前缀，必须通过带 `basePath` 的辅助函数生成。
+- 本地导出验证至少覆盖两种路径：根路径，以及 `NEXT_PUBLIC_BASE_PATH=/huyuloong-person pnpm build`。检查 `out/index.html` 中的 `/_next/...` 资源已带前缀，并实际打开页面确认 CSS/JS/锚点正常。
+- 部署工作流是 `.github/workflows/deploy.yml`：push 到 `main` 或 `master`、或手动触发；使用 GitHub 官方 Pages Actions，权限只有 `contents: read`、`pages: write`、`id-token: write`。不要改用会在构建时改写配置的 `configure-pages` 的 `static_site_generator` 选项。
+- 未经用户明确要求，不要自行创建 GitHub 仓库、推送到远端、开启/修改 Pages、改仓库可见性或绑定自定义域名。也不能在没有实际运行成功的情况下声称“已部署上线”。
+
+## 3. Next.js 16 的使用方式
+
+- 当前安装版本是 Next.js 16.5.3。这个版本与训练数据中的旧版可能有破坏性差异：写代码之前先读 `node_modules/next/dist/docs/` 中与本次改动相关的文档（静态导出、配置、metadata、路由等），遵循文档中的新约定和弃用提示。
+- 使用 App Router + `src/` 目录；路径别名 `@/*` 指向 `src/*`。默认写 Server Component，只有需要 state、事件处理或浏览器 API 时才给最小范围的组件加 `"use client"`。
+- `LayoutProps<"/">` 等类型由 Next.js 生成；改动后以 `pnpm build` 的类型检查为准，不手写重复的框架类型。
+- `AGENTS.md` 中由 Next.js 管理的 `<!-- BEGIN:nextjs-agent-rules -->` 与 `<!-- BEGIN:nextjs-agent-upgrade -->` 区块可能被 `next dev` / `next build` 重写，保留标记和区块。项目自身的约束写在这些区块之外。
+- 图片放 `public/`，`next/image` 已配置 `images.unoptimized: true`；使用 `next/image` 时仍需自行处理 `basePath` 前缀。静态导出不会运行默认图片优化服务。
+
+## 4. 代码、内容与视觉
+
+- 文案与个人资料集中在 `src/data/site.ts`，优先改数据而不是把文字散落在 JSX 中；引用多行标题时保留 `titleLines` 的手动分行结构，并在窄屏检查溢出。
+- 颜色、字体、间距、圆角等共享视觉决策必须使用 `src/app/globals.css` 中的设计 token，不在组件里散落重复的魔法色值；插画内部的渐变、透明叠加等局部细节可以留在对应 CSS Module。页面级样式放 CSS Modules。项目已带 Tailwind CSS v4，但不要同时引入另一套 UI 框架或 CSS-in-JS。
+- `STYLE.md` 是风格唯一依据，不要凭个人偏好另起炉灶；需要偏离时先更新文档并说明理由。
+- TypeScript `strict`；不使用 `any` 逃避类型；不通过禁用 ESLint 规则来掩盖问题。组件与类名用清晰语义命名，避免巨型单文件；可复用结构及时抽为组件。
+- 可访问性是交付标准：保留语义化 header/main/section/footer 与正确标题层级，图片有 alt 或显式装饰性标记，键盘可访问、`:focus-visible` 清晰，颜色对比达标，装饰性动效尊重 `prefers-reduced-motion`。
+- 移动优先检查 320px、375px、768px、1024px、1440px；不要出现横向滚动、文字遮挡、不可点击的占位链接或无效导航。没有真实内容的栏目提供诚实、完整的空状态，不编造文章或链接。
+- 保持静态优先与轻量：不引入只为小效果的大型客户端依赖，不把整页改成客户端组件，不提交生成的 `.next/`、`out/`、`node_modules/`。
+
+## 5. 开发闭环
+
+```bash
+pnpm install --frozen-lockfile
+pnpm dev        # 本地 http://localhost:3000
+pnpm lint       # ESLint；必须通过
+pnpm build      # 类型检查 + 静态导出到 out/；必须通过
+pnpm check:export # 检查导出 HTML 的资源、basePath 与锚点；必须通过
+pnpm verify     # 依次执行 lint、build、check:export
+```
+
+完成定义（DoD）：
+
+1. 改动符合本文件与 `STYLE.md`，内容已放进合适的数据/组件位置。
+2. `pnpm lint`、`pnpm build` 通过；相关脚本或配置不存在未经验证的错误。
+3. `out/index.html` 存在，根路径与 GitHub 项目子路径下的 HTML/CSS/JS 引用正确。
+4. 页面在桌面与手机宽度可正常阅读、操作，动效降级有效；有视觉改动时用真实浏览器截图自查。
+5. 交付时说明改了哪些文件、实际验证了什么，以及仍需用户提供的真实资料、GitHub 用户名/仓库名或尚未完成的部署步骤。
+
+## 6. 常见改动入口
+
+| 想改什么 | 先看哪里 |
+| --- | --- |
+| 姓名、简介、近况、邮箱、导航 | `src/data/site.ts` |
+| 首页结构 | `src/app/page.tsx` |
+| 首页视觉与响应式 | `src/app/page.module.css`、`src/app/globals.css` |
+| 字体、颜色、圆角、间距 token | `src/app/globals.css` |
+| 页面标题、描述、Open Graph | `src/app/layout.tsx` |
+| 站点图标 | `src/app/icon.svg` |
+| `basePath` / 站点 URL 推导 | `src/config/deployment.ts` |
+| 导出产物自检 | `scripts/check-export.mjs` |
+| GitHub Pages 部署 | `.github/workflows/deploy.yml`、`README.md` |
+| AI 行为约束 / 视觉约束 | `AGENTS.md` / `STYLE.md` |
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

@@ -1,12 +1,16 @@
 {
-  "name": "personal-blog",
+  "name": "huyuloong-person",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "check:export": "node scripts/check-export.mjs",
+    "lint": "eslint",
+    "verify": "pnpm lint && pnpm build && pnpm check:export"
   },
   "dependencies": {
     "next": "16.5.3",
