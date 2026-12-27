@@ -1,3 +1,3 @@
-# huyuloong-person
+# huyuloong-personal
 
 这里记录一些想法与创作，也分享正在学习的东西。内容会慢慢更新，欢迎来看看。

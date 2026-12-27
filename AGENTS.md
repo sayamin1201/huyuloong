@@ -18,13 +18,13 @@
 | 仓库 | 公开地址 | 资源根路径 |
 | --- | --- | --- |
 | `<owner>.github.io`（用户/组织站点） | `https://<owner>.github.io/` | `""` |
-| 其他仓库，例如 `huyuloong-person`（项目站点） | `https://<owner>.github.io/huyuloong-person/` | `"/huyuloong-person"` |
+| 其他仓库，例如 `huyuloong-personal`（项目站点） | `https://<owner>.github.io/huyuloong-personal/` | `"/huyuloong-personal"` |
 
 - `src/config/deployment.ts` 的 `resolveBasePath()` 在 Actions 中根据 `GITHUB_REPOSITORY` 自动判断；本地构建默认根路径。
 - 非空的 `NEXT_PUBLIC_BASE_PATH` 是显式覆盖；`/` 表示强制根路径。`src/config/deployment.ts` 的 `resolveSiteUrl()` 负责 metadata 使用的绝对地址，`NEXT_PUBLIC_SITE_URL` 可覆盖（自定义域名场景）。
 - 自定义域名部署在域名根路径时，应同时设置 `NEXT_PUBLIC_SITE_URL` 与 `NEXT_PUBLIC_BASE_PATH=/`；不要只改其中一个而让资源路径与 metadata 不一致。
 - 不要硬编码用户名、仓库名或域名。不要假设站点一定在根路径：站内路由用 `next/link`（会自动加 `basePath`），但 `public/` 下的静态资源、下载链接、`<img>` / `<a>` 手写路径、Open Graph 图片等不会自动加前缀，必须通过带 `basePath` 的辅助函数生成。
-- 本地导出验证至少覆盖两种路径：根路径，以及 `NEXT_PUBLIC_BASE_PATH=/huyuloong-person pnpm build`。检查 `out/index.html` 中的 `/_next/...` 资源已带前缀，并实际打开页面确认 CSS/JS/锚点正常。
+- 本地导出验证至少覆盖两种路径：根路径，以及 `NEXT_PUBLIC_BASE_PATH=/huyuloong-personal pnpm build`。检查 `out/index.html` 中的 `/_next/...` 资源已带前缀，并实际打开页面确认 CSS/JS/锚点正常。
 - 部署工作流是 `.github/workflows/deploy.yml`：push 到 `main` 或 `master`、或手动触发；使用 GitHub 官方 Pages Actions，权限只有 `contents: read`、`pages: write`、`id-token: write`。不要改用会在构建时改写配置的 `configure-pages` 的 `static_site_generator` 选项。
 - 未经用户明确要求，不要自行创建 GitHub 仓库、推送到远端、开启/修改 Pages、改仓库可见性或绑定自定义域名。也不能在没有实际运行成功的情况下声称“已部署上线”。
 
