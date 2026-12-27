@@ -1,4 +1,4 @@
-# huyuloong-personal 技术文档
+# huyuloong 技术文档
 
 本文档面向维护者和协作者，说明项目的开发方式、静态导出原理与 GitHub Pages 部署流程。对外介绍见仓库根目录的 `README.md`，AI 协作约束见 `../AGENTS.md`。
 
@@ -136,29 +136,29 @@ basePath: resolveBasePath(process.env),
 | 仓库类型 | 公开地址 | `basePath` |
 | --- | --- | --- |
 | 用户/组织站点，仓库名为 `<owner>.github.io` | `https://<owner>.github.io/` | 空（根路径） |
-| 普通项目仓库，例如 `huyuloong-personal` | `https://<owner>.github.io/huyuloong-personal/` | `/huyuloong-personal` |
+| 普通项目仓库，例如 `huyuloong` | `https://<owner>.github.io/huyuloong/` | `/huyuloong` |
 
 本地开发与本地构建默认使用根路径。以下 Actions 变量可覆盖默认行为：
 
 | 变量 | 用途 | 示例 |
 | --- | --- | --- |
-| `NEXT_PUBLIC_BASE_PATH` | 显式指定资源前缀；`/` 表示强制根路径 | `/huyuloong-personal` 或 `/` |
+| `NEXT_PUBLIC_BASE_PATH` | 显式指定资源前缀；`/` 表示强制根路径 | `/huyuloong` 或 `/` |
 | `NEXT_PUBLIC_SITE_URL` | 覆盖 metadata 使用的公开站点地址 | `https://blog.example.com` |
 
 绑定自定义域名并部署在域名根路径时，应同时设置 `NEXT_PUBLIC_SITE_URL=https://blog.example.com` 和 `NEXT_PUBLIC_BASE_PATH=/`。
 
 ### 本地模拟项目站点
 
-在 PowerShell 中模拟仓库名为 `huyuloong-personal` 的 GitHub Actions 构建：
+在 PowerShell 中模拟仓库名为 `huyuloong` 的 GitHub Actions 构建：
 
 ```powershell
-$env:GITHUB_REPOSITORY = "sample-owner/huyuloong-personal"
+$env:GITHUB_REPOSITORY = "sample-owner/huyuloong"
 pnpm build
 pnpm check:export
 Remove-Item Env:GITHUB_REPOSITORY
 ```
 
-此时 `out/index.html` 中的 `/_next/...` 资源应带有 `/huyuloong-personal` 前缀，`og:url` 等 metadata 也会使用对应地址。`pnpm check:export` 会把导出结果与当前环境变量推导出的 `basePath` 对比；如果两者不一致会直接报错。
+此时 `out/index.html` 中的 `/_next/...` 资源应带有 `/huyuloong` 前缀，`og:url` 等 metadata 也会使用对应地址。`pnpm check:export` 会把导出结果与当前环境变量推导出的 `basePath` 对比；如果两者不一致会直接报错。
 
 ## 7. 导出检查
 

@@ -9,7 +9,7 @@ export const siteConfig = {
   description:
     "你的名字的个人主页：记录正在学习的技术、读过的书，以及生活里值得驻足的瞬间。",
   email: "hello@example.com",
-  github: "https://github.com/sayamin1201/huyuloong-personal",
+  github: "https://github.com/sayamin1201/huyuloong",
   githubHandle: "@sayamin1201",
   nav: [
     { label: "关于", href: "#about" },
