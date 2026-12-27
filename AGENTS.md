@@ -80,6 +80,7 @@ pnpm verify     # 依次执行 lint、build、check:export
 | `basePath` / 站点 URL 推导 | `src/config/deployment.ts` |
 | 导出产物自检 | `scripts/check-export.mjs` |
 | GitHub Pages 部署 | `.github/workflows/deploy.yml`、`docs/technical.md` |
+| Cloudflare Workers 部署（可选） | `wrangler.jsonc`、`docs/technical.md` |
 | AI 行为约束 / 视觉约束 | `AGENTS.md` / `STYLE.md` |
 
 <!-- BEGIN:nextjs-agent-rules -->
