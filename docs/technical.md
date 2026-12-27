@@ -9,7 +9,7 @@
 - **运行环境**：Node.js 22 及以上
 - **交付形态**：纯静态 HTML、CSS 与 JavaScript，输出到 `out/`
 - **目标平台**：GitHub Pages，同时兼容用户站点和项目站点
-- **当前页面**：深色编辑式单页个人主页：终端开机首屏、滚动动态条、关于、近况卡片、文章空状态、联系区与终端式页脚
+- **页面结构**：深色编辑式多页面个人主页：首页 `/` 包含终端开机首屏、滚动动态条和内容概览；「关于 / 近况 / 文章 / 联系」分别是 `/about/`、`/now/`、`/writing/`、`/contact/` 四个独立静态页面
 
 > 页面中的人名、简介、邮箱和示例近况都是占位内容。它们集中在 `src/data/site.ts`，正式发布前请统一替换。
 
@@ -48,12 +48,23 @@ pnpm dev
 │  │  ├─ fonts.ts                  # next/font/local 字体定义
 │  │  ├─ globals.css              # 全局样式重置与设计 token
 │  │  ├─ layout.tsx               # 根布局、metadata、viewport
-│  │  ├─ page.tsx                 # 个人总页面结构
+│  │  ├─ page.tsx                 # 首页（Hero + Ticker + 区块概览）
 │  │  ├─ page.module.css          # 首页样式与响应式规则
+│  │  ├─ about/page.tsx           # 关于独立页
+│  │  ├─ now/page.tsx             # 近况独立页
+│  │  ├─ writing/page.tsx         # 文章独立页
+│  │  ├─ contact/page.tsx         # 联系独立页
 │  │  └─ icon.svg                 # 站点图标
 │  ├─ components/
-│  │  ├─ site-header.tsx          # 固定导航、移动菜单、当前区块高亮
+│  │  ├─ site-header.tsx          # 固定导航、移动菜单、当前页面高亮
 │  │  ├─ site-header.module.css   # 导航样式
+│  │  ├─ site-footer.tsx          # 首页与子页面共用页脚
+│  │  ├─ subpage-shell.tsx        # 子页面外壳与「返回首页」
+│  │  ├─ subpage-shell.module.css # 子页面外壳样式
+│  │  ├─ about-section.tsx        # 首页 / 子页面复用的内容区块
+│  │  ├─ now-section.tsx
+│  │  ├─ writing-section.tsx
+│  │  ├─ contact-section.tsx
 │  │  └─ page-effects.tsx         # 滚动显现（IntersectionObserver）
 │  ├─ config/deployment.ts        # basePath 与站点 URL 推导
 │  └─ data/site.ts                # 页面文案与占位资料
@@ -67,12 +78,14 @@ pnpm dev
 ### 内容与样式
 
 - 修改姓名、简介、近况、导航和邮箱时，优先编辑 `src/data/site.ts`，不要把文案散落在组件中。
-- 页面结构在 `src/app/page.tsx`，页面样式在 `src/app/page.module.css`。
+- 首页结构在 `src/app/page.tsx`，内容区块在 `src/components/*-section.tsx`，共享样式在 `src/app/page.module.css`。
+- 顶部导航的 `href` 指向 `/about/`、`/now/`、`/writing/`、`/contact/` 等独立路由，不要改回 `#about` 这类页内锚点；所有站内跳转使用 `next/link` 以自动适配 `basePath`。
+- 左上角品牌与子页面的「返回首页」都指向 `/`；子页面用 `SubpageShell` 包裹，并向复用的 Section 组件传入 `headingLevel="h1"`，首页保持 `h2`，每页只有一个 `h1`。
 - 全局颜色、字体、间距等变量集中在 `src/app/globals.css`。样式以 CSS 变量和 CSS Modules 为主，Tailwind CSS v4 仅作为已有基础能力保留。
 - 目前所有个人资料均为占位内容；在获得真实资料前不要编造个人经历、账号或联系方式。
 - 视觉方向与组件规范以 `STYLE.md` 为准：深色编辑式排版 + 终端 / 像素游戏感点缀，主强调色为橙色，lime 用于状态，粉 / 青 / 琥珀用于分类。
 - 字体通过 `next/font/local` 加载，文件位于 `src/app/fonts/`（Archivo Display、JetBrains Mono、Silkscreen、Noto Sans SC，均为 SIL OFL 开源字体）。Next.js 会自动把字体资源纳入静态导出并处理 `basePath`；不要改为远程字体请求。
-- `SiteHeader` 与 `PageEffects` 是仅有的客户端组件：前者负责移动菜单与导航高亮，后者负责滚动显现；其余页面保持 Server Component。
+- `SiteHeader` 与 `PageEffects` 是仅有的客户端组件：前者负责移动菜单和基于 `usePathname()` 的当前页面高亮，后者负责滚动显现；其余页面与区块保持 Server Component。
 
 ### Next.js 16
 
@@ -80,6 +93,7 @@ pnpm dev
 - 默认使用 Server Component，仅在需要状态、事件或浏览器 API 时添加 `"use client"`。
 - `AGENTS.md` 中由 Next.js 管理的规则区块会被开发或构建过程重写，请保留这些标记区块。
 - `next/font/local` 生成的字体文件位于 `out/_next/static/media/`，会随导出产物一起部署，无需手动复制到 `public/`。
+- 多页面 `next/link` 统一设置 `prefetch={false}`：Next.js 16.5.3 静态导出默认预取会请求不存在的路由级 payload（如 `/about/__next.about.__PAGE__.txt`）并产生 404；关闭预取后点击链接仍可正常客户端跳转并加载 `index.txt`。
 
 ### 可访问性与响应式
 
@@ -165,11 +179,12 @@ Remove-Item Env:GITHUB_REPOSITORY
 `scripts/check-export.mjs` 不依赖额外包，会检查：
 
 - `out/index.html` 和 `out/404.html` 是否存在
-- 每个绝对资源引用是否能在 `out/` 中找到，并且没有越出输出目录
+- `out/about/index.html`、`out/now/index.html`、`out/writing/index.html`、`out/contact/index.html` 是否都存在
+- 每个页面的绝对 `src` / `href` 引用是否都能在 `out/` 中找到（目录路由映射到其 `index.html`），并且没有越出输出目录
 - 导出的 `basePath` 是否与 `NEXT_PUBLIC_BASE_PATH` / `GITHUB_REPOSITORY` 推导结果一致
-- 页内 `#` 锚点是否都有对应的 `id`
-- 是否包含 `zh-CN` 语言标记、`main` 地标和唯一的 `h1`
-- 是否仍残留 create-next-app 默认文案
+- 首页是否包含指向四个独立页面的导航链接
+- 每个页面的页内 `#` 锚点是否都有对应的 `id`
+- 每个页面是否包含 `zh-CN` 语言标记、`main` 地标和唯一的 `h1`，以及是否残留 create-next-app 默认文案
 
 提交前建议直接运行 `pnpm verify`，确保 lint、构建与导出检查全部通过。
 

@@ -1,11 +1,16 @@
 "use client";
 
+import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/data/site";
 import styles from "./site-header.module.css";
 
-const sectionIds = siteConfig.nav.map((item) => item.href.slice(1));
 const year = new Date().getFullYear();
+
+function normalizePath(value: string) {
+  return value === "/" ? value : value.replace(/\/+$/, "") || "/";
+}
 
 function GitHubIcon() {
   return (
@@ -26,42 +31,8 @@ function GitHubIcon() {
 
 export default function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
-  const [activeId, setActiveId] = useState("");
-
-  useEffect(() => {
-    if (!("IntersectionObserver" in window)) return;
-
-    const sections = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter((section): section is HTMLElement => section !== null);
-
-    if (sections.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            setActiveId(entry.target.id);
-          }
-        }
-      },
-      { rootMargin: "-38% 0px -54% 0px", threshold: 0 },
-    );
-
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
-  }, []);
-
-  useEffect(() => {
-    const onScroll = () => {
-      if (window.scrollY < window.innerHeight * 0.5) {
-        setActiveId("");
-      }
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  const pathname = usePathname();
+  const currentPath = normalizePath(pathname);
 
   useEffect(() => {
     if (!menuOpen) return;
@@ -88,29 +59,32 @@ export default function SiteHeader() {
   return (
     <header className={styles.header}>
       <div className={styles.inner}>
-        <a
+        <Link
           className={styles.brand}
-          href="#top"
-          aria-label={`${siteConfig.name} — 首页`}
+          href="/"
+          prefetch={false}
+          aria-label={`${siteConfig.name} — 返回首页`}
         >
           <span className={styles.brandMark} aria-hidden="true" />
           <span className={styles.brandWord}>{siteConfig.brand}</span>
-        </a>
+        </Link>
 
         <nav className={styles.desktopNav} aria-label="主导航">
           {siteConfig.nav.map((item) => {
-            const id = item.href.slice(1);
-            const isActive = activeId === id;
+            const targetPath = normalizePath(item.href);
+            const isActive =
+              currentPath === targetPath || currentPath.endsWith(targetPath);
 
             return (
-              <a
+              <Link
                 key={item.href}
                 className={`${styles.navLink} ${isActive ? styles.navLinkActive : ""}`}
                 href={item.href}
-                aria-current={isActive ? "location" : undefined}
+                prefetch={false}
+                aria-current={isActive ? "page" : undefined}
               >
                 {item.label}
-              </a>
+              </Link>
             );
           })}
         </nav>
@@ -145,22 +119,30 @@ export default function SiteHeader() {
         hidden={!menuOpen}
       >
         <nav className={styles.mobileNav} aria-label="移动端导航">
-          {siteConfig.nav.map((item, index) => (
-            <a
-              key={item.href}
-              className={styles.mobileLink}
-              href={item.href}
-              onClick={() => setMenuOpen(false)}
-            >
-              <span className={styles.mobileIndex}>
-                {String(index + 1).padStart(2, "0")}
-              </span>
-              <span>{item.label}</span>
-              <span className={styles.mobileArrow} aria-hidden="true">
-                ↗
-              </span>
-            </a>
-          ))}
+          {siteConfig.nav.map((item, index) => {
+            const targetPath = normalizePath(item.href);
+            const isActive =
+              currentPath === targetPath || currentPath.endsWith(targetPath);
+
+            return (
+              <Link
+                key={item.href}
+                className={styles.mobileLink}
+                href={item.href}
+                prefetch={false}
+                aria-current={isActive ? "page" : undefined}
+                onClick={() => setMenuOpen(false)}
+              >
+                <span className={styles.mobileIndex}>
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <span>{item.label}</span>
+                <span className={styles.mobileArrow} aria-hidden="true">
+                  ↗
+                </span>
+              </Link>
+            );
+          })}
         </nav>
         <div className={styles.mobileFooter}>
           <a

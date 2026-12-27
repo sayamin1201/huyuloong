@@ -209,6 +209,10 @@
   color: var(--orange);
 }
 
+.mobileLink[aria-current="page"] {
+  color: var(--orange);
+}
+
 .mobileIndex {
   color: var(--orange);
   font-family: var(--font-mono);

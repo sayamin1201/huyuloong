@@ -12,10 +12,10 @@ export const siteConfig = {
   github: "https://github.com/sayamin1201/huyuloong",
   githubHandle: "@sayamin1201",
   nav: [
-    { label: "关于", href: "#about" },
-    { label: "近况", href: "#now" },
-    { label: "文章", href: "#writing" },
-    { label: "联系", href: "#contact" },
+    { label: "关于", href: "/about/" },
+    { label: "近况", href: "/now/" },
+    { label: "文章", href: "/writing/" },
+    { label: "联系", href: "/contact/" },
   ],
   hero: {
     bootLines: [
@@ -30,8 +30,8 @@ export const siteConfig = {
       { text: "BLOG.", variant: "fill" },
     ],
     lead: "你好，我是你的名字。这里记录我走过的路、正在学习的事，以及那些值得慢慢说给你听的思考。",
-    primaryAction: { label: "认识我", href: "#about" },
-    secondaryAction: { label: "看看近况", href: "#now" },
+    primaryAction: { label: "认识我", href: "/about/" },
+    secondaryAction: { label: "看看近况", href: "/now/" },
     aside: {
       label: "// NOW_CARD.LOG",
       stamp: "NOW_PLAYING",

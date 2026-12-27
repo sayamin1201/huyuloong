@@ -79,7 +79,7 @@
 
 ### 区块顺序
 
-1. **固定 Header**：左品牌（橙色小方块 + Silkscreen 字），中导航（激活项橙色下划线），右 GitHub 描边按钮；≤1150px 收起为移动菜单按钮。
+1. **固定 Header**：左品牌（橙色小方块 + Silkscreen 字，始终返回首页），中导航（指向独立页面，当前页面对应项显示橙色下划线），右 GitHub 描边按钮；≤1150px 收起为移动菜单按钮。
 2. **Hero**：左侧开机日志 → 超大描边/橙色标题 → 中文导语 → 主按钮 + 描边按钮；右侧是偏移下移的“档案卡”画框，卡片标签骑在上边框，右下角是略微旋转的 lime 状态徽章。
 3. **Ticker**：全宽上下边框的等宽字滚动条，lime / 橙 / 米色混排，hover 暂停。
 4. **About**：eyebrow + 超大三行中文标题（末行橙色）在左；正文、描边标签、2×2 事实网格在右。
@@ -87,6 +87,15 @@
 6. **Writing**：eyebrow + 两行中文大标题（末行橙色）+ 右侧导语；下方是带 `/00` 索引、`COMING SOON` 描边徽章、橙色「待」字的空状态行。
 7. **Contact**：eyebrow + 三行中文大标题（末行橙色）在左；导语、lime 状态行、2 列联系网格在右。
 8. **Footer**：细线顶边，lime 终端式 `> connection closed. // ...`，右侧回到顶部；底部版权与英文小字。
+
+### 多页面规则
+
+- 首页固定为 `/`；顶部导航的「关于 / 近况 / 文章 / 联系」分别指向独立静态路由 `/about/`、`/now/`、`/writing/`、`/contact/`，不要改回 `#about` 等页内锚点。
+- 左上角 `YOUR_NAME` 品牌使用 Next.js `Link` 指向 `/`，在任意子页面点击都回到首页。首页首屏的「认识我 / 看看近况」也指向对应独立页面。
+- 所有站内页面链接必须使用 `next/link`（自动处理 `basePath`）；不要用裸 `<a href="/about/">` 硬编码根路径。
+- 子页面使用 `SubpageShell`：固定 Header + 顶部 `← 返回首页` 等宽小链接 + 当前页面内容 + 同一个终端式 Footer。子页面的第一屏主标题使用 `h1`（向 Section 组件传 `headingLevel="h1"`），首页区块保持 `h2`；每页只能有一个 `h1`。
+- 子页面复用首页的 About / Now / Writing / Contact Section 组件与同一套 `page.module.css`，不要复制第二套视觉。
+- 顶部导航当前项由 `usePathname()` 判断并设置 `aria-current="page"`；不要恢复基于滚动位置的首页区块高亮。
 
 ### Hero 档案卡
 
@@ -125,7 +134,7 @@
 - Ticker：线性 46s 无限滚动，hover 暂停；复制两份相同内容实现无缝循环。
 - 区块与卡片滚动显现：`[data-reveal]` 初始下移 26px + 透明，进入视口 8% 后过渡到原位；卡片可按 100ms 递增延迟。
 - 所有装饰性动效在 `prefers-reduced-motion: reduce` 下关闭或直接显示终态；不要用动效阻塞内容可读性。
-- 不使用 JS 驱动的复杂视差、粒子、鼠标跟随；交互 JS 仅用于移动端菜单、滚动显现和导航高亮。
+- 不使用 JS 驱动的复杂视差、粒子、鼠标跟随；交互 JS 仅用于移动端菜单、滚动显现和基于路径的当前页面高亮。
 
 ## 6. 文案语气
 
@@ -146,13 +155,16 @@
 | ≤560px | 首屏按钮通栏；联系网格变单列；Now 媒体区改为 16:8 |
 | ≤380px | 事实网格变单列；进一步收紧极小屏标题与徽章字号 |
 
-每次视觉改动至少验证 320、390、768、1024、1440px：无横向溢出、无遮挡、无截断、无失效锚点。移动端菜单需支持点击展开、Esc 关闭、点击链接关闭并锁定背景滚动。
+每次视觉改动至少验证 320、390、768、1024、1440px：无横向溢出、无遮挡、无截断、无失效锚点或站内链接。移动端菜单需支持点击展开、Esc 关闭、点击链接关闭并锁定背景滚动；顶部四个导航项都应到达独立页面并能通过左上角品牌返回首页。
 
 ## 8. 实现入口与禁止事项
 
 - 设计 token 与全局样式：`src/app/globals.css`
 - 首页布局与样式：`src/app/page.tsx`、`src/app/page.module.css`
-- 导航 / 移动菜单 / 当前区块高亮：`src/components/site-header.tsx`、`src/components/site-header.module.css`
+- 独立页面路由：`src/app/about/page.tsx`、`src/app/now/page.tsx`、`src/app/writing/page.tsx`、`src/app/contact/page.tsx`
+- 复用内容区块：`src/components/about-section.tsx`、`now-section.tsx`、`writing-section.tsx`、`contact-section.tsx`
+- 子页面外壳 / 页脚：`src/components/subpage-shell.tsx`、`src/components/subpage-shell.module.css`、`src/components/site-footer.tsx`
+- 导航 / 移动菜单 / 当前页面高亮：`src/components/site-header.tsx`、`src/components/site-header.module.css`
 - 滚动显现：`src/components/page-effects.tsx`
 - 字体：`src/app/fonts.ts`、`src/app/fonts/*.woff2`
 - 可见文案：`src/data/site.ts`
