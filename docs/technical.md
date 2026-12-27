@@ -126,16 +126,18 @@ basePath: resolveBasePath(process.env),
 
 ### 工作流
 
-`.github/workflows/deploy.yml` 只在推送到 `deploy` 分支时自动运行。`master` 是开发分支，推送到 `master` 不会触发部署；工作流不再提供 `workflow_dispatch` 手动入口。
+`.github/workflows/deploy.yml` 只在 `deploy` 分支收到新的合并提交时自动运行。`master` 是开发分支，推送到 `master` 不会触发部署；工作流不再提供 `workflow_dispatch` 手动入口。
 
-部署分支的日常用法：
+`deploy` 分支已启用 GitHub 分支保护：必须通过 Pull Request 合并进入，禁止直接 push、强制推送和删除分支，规则对管理员同样生效。日常流程是在 `master` 提交并推送，然后创建 `master → deploy` 的 Pull Request 并合并；合并后 `deploy` 的 push 事件会自动触发部署。不要直接向 `deploy` 推送本地提交。
 
 ```bash
-git switch deploy
+git switch master
 git add .
 git commit -m "content: update site"
-git push origin deploy
+git push origin master
 ```
+
+推送 `master` 后，在 GitHub 创建 `master → deploy` 的 Pull Request 并点击 **Merge pull request**。PR 合并成功后，再在 **Actions** 页面确认 **Deploy to GitHub Pages** 的结果。
 
 仓库的 `github-pages` environment 只允许 `deploy` 分支部署。如果从其他分支运行部署，环境分支策略会阻止发布。
 
@@ -154,7 +156,7 @@ git push origin deploy
 
 ### 首次启用
 
-在 GitHub 仓库打开 **Settings → Pages → Build and deployment**，把 **Source** 设置为 **GitHub Actions**。之后推送到 `deploy` 分支即可自动构建并发布。
+在 GitHub 仓库打开 **Settings → Pages → Build and deployment**，把 **Source** 设置为 **GitHub Actions**。之后将 `master` 通过 Pull Request 合并进 `deploy`，即可自动构建并发布。
 
 ### 路径规则
 
