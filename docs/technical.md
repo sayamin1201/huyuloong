@@ -215,3 +215,26 @@ Remove-Item Env:GITHUB_REPOSITORY
 - 查看 Actions 部署结果，并实际访问 Pages 地址检查 CSS、JavaScript、图标与页内导航
 
 仓库公开后，提交历史和仓库中的全部文件都会对所有人可见；不要在仓库里提交密钥、访问令牌、真实密码或其他私人信息。
+
+## 9. Cloudflare Workers 部署（可选）
+
+仓库根目录的 `wrangler.jsonc` 将 `out/` 配置为纯静态 assets Worker：
+
+- Worker 名称：`huyuloong`
+- 静态目录：`./out`
+- 404 处理：`404-page`（使用导出的 `out/404.html`）
+- HTML 路由：`auto-trailing-slash`
+- 不包含 Worker 脚本（`main` 为空），只托管静态资源
+
+Cloudflare Dashboard 的 **Workers Builds** 连接仓库后使用：
+
+| 设置 | 值 |
+| --- | --- |
+| Production branch | `deploy`（推荐，与 GitHub Pages 发布分支一致） |
+| Build command | `pnpm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | `npx wrangler versions upload` |
+
+Cloudflare 从域名根路径提供站点，因此 Build variables 必须添加 `NEXT_PUBLIC_BASE_PATH=/`，覆盖 GitHub Pages 使用的 `/huyuloong` 前缀。首次部署拿到 Cloudflare 的正式地址后，可再设置 `NEXT_PUBLIC_SITE_URL` 为完整的 `https://…` 地址。不要填写 GitHub Pages 的 `/huyuloong/` 作为 Cloudflare 的 base path。
+
+`wrangler` 已锁定在 `devDependencies`，`pnpm-workspace.yaml` 允许其 `esbuild` 与 `workerd` 安装脚本，确保 Cloudflare 构建环境可以直接执行 `npx wrangler deploy`。
