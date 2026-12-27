@@ -2,6 +2,12 @@ import type { Metadata } from "next";
 import type { Viewport } from "next";
 import { resolveSiteUrl } from "@/config/deployment";
 import { siteConfig } from "@/data/site";
+import {
+  archivoDisplay,
+  jetbrainsMono,
+  notoSansSc,
+  silkscreen,
+} from "./fonts";
 import "./globals.css";
 
 const siteUrl = resolveSiteUrl(process.env);
@@ -35,13 +41,16 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  colorScheme: "light",
-  themeColor: "#f4efe5",
+  colorScheme: "dark",
+  themeColor: "#14110f",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="zh-CN">
+    <html
+      lang="zh-CN"
+      className={`${archivoDisplay.variable} ${jetbrainsMono.variable} ${notoSansSc.variable} ${silkscreen.variable}`}
+    >
       <body>{children}</body>
     </html>
   );

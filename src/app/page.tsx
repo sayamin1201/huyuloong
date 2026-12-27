@@ -1,10 +1,28 @@
+import { Fragment } from "react";
+import type { CSSProperties } from "react";
+import PageEffects from "@/components/page-effects";
+import SiteHeader from "@/components/site-header";
 import { siteConfig } from "@/data/site";
 import styles from "./page.module.css";
 
 const year = new Date().getFullYear();
 
+const toneClasses: Record<string, string | undefined> = {
+  orange: styles.toneOrange,
+  teal: styles.toneTeal,
+  pink: styles.tonePink,
+  lime: styles.toneLime,
+  amber: styles.toneAmber,
+};
+
+const tickerToneClasses: Record<string, string | undefined> = {
+  lime: styles.tickerLime,
+  orange: styles.tickerOrange,
+  default: undefined,
+};
+
 export default function Home() {
-  const { hero, about, now, writing, contact, footer } = siteConfig;
+  const { hero, ticker, about, now, writing, contact, footer } = siteConfig;
 
   return (
     <div className={styles.page} id="top">
@@ -12,118 +30,137 @@ export default function Home() {
         跳到主要内容
       </a>
 
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <a
-            className={styles.brand}
-            href="#top"
-            aria-label={`${siteConfig.name}，回到页面顶部`}
-          >
-            <span className={styles.brandMark} aria-hidden="true" />
-            <span className={styles.brandText}>{siteConfig.name}</span>
-          </a>
-
-          <nav className={styles.nav} aria-label="页面导航">
-            <ul className={styles.navList}>
-              {siteConfig.nav.map((item) => (
-                <li key={item.href}>
-                  <a className={styles.navLink} href={item.href}>
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
+      <PageEffects />
 
       <main id="main-content" tabIndex={-1}>
         <section className={styles.hero} aria-labelledby="hero-title">
           <div className={styles.heroCopy}>
-            <p className={styles.eyebrow}>
-              <span className={styles.eyebrowDot} aria-hidden="true" />
-              {hero.eyebrow}
-            </p>
-
-            <h1 className={styles.title} id="hero-title">
-              {hero.titleLines.map((line, index) => (
-                <span
-                  className={
-                    index === hero.titleLines.length - 1
-                      ? `${styles.titleLine} ${styles.titleAccent}`
-                      : styles.titleLine
-                  }
-                  key={line}
+            <div
+              className={styles.bootWindow}
+              role="group"
+              aria-label="启动日志：personal_site.exe --boot，欢迎来访。"
+            >
+              {hero.bootLines.map((line, index) => (
+                <p
+                  className={styles.bootLine}
+                  style={{ "--i": index } as CSSProperties}
+                  key={`${line.text}-${index}`}
                 >
-                  {line}
+                  <span className={styles.bootPrompt}>{line.prompt}</span>{" "}
+                  <span>{line.text}</span>
+                  {"status" in line && line.status ? (
+                    <span className={styles.bootStatus}>{line.status}</span>
+                  ) : null}
+                </p>
+              ))}
+              <span className={styles.cursor} aria-hidden="true" />
+            </div>
+
+            <h1 className={styles.heroTitle} id="hero-title">
+              {hero.titleLines.map((line) => (
+                <span
+                  className={`${styles.heroTitleLine} ${
+                    line.variant === "outline"
+                      ? styles.heroTitleOutline
+                      : styles.heroTitleFill
+                  }`}
+                  key={line.text}
+                >
+                  {line.text}
                 </span>
               ))}
             </h1>
 
-            <p className={styles.lead}>{hero.lead}</p>
+            <p className={styles.heroIntro}>{hero.lead}</p>
 
-            <div className={styles.actions}>
-              <a className={styles.primaryAction} href={hero.primaryAction.href}>
+            <div className={styles.heroActions}>
+              <a
+                className={`${styles.btn} ${styles.btnPrimary}`}
+                href={hero.primaryAction.href}
+              >
                 {hero.primaryAction.label}
-                <span className={styles.actionArrow} aria-hidden="true">
+                <span className={styles.btnArrow} aria-hidden="true">
                   →
                 </span>
               </a>
               <a
-                className={styles.secondaryAction}
+                className={`${styles.btn} ${styles.btnOutline}`}
                 href={hero.secondaryAction.href}
               >
                 {hero.secondaryAction.label}
-                <span aria-hidden="true">↓</span>
               </a>
             </div>
-
-            <ul className={styles.keywords} aria-label="关注的话题">
-              {hero.keywords.map((keyword) => (
-                <li key={keyword}>{keyword}</li>
-              ))}
-            </ul>
           </div>
 
-          <aside className={styles.heroAside} aria-label="此刻的状态">
-            <div className={styles.asideHeader}>
-              <span className={styles.asideHeaderLabel}>
-                {hero.aside.label}
-              </span>
-              <span>{hero.aside.index}</span>
-            </div>
-
-            <div className={styles.asideArt} aria-hidden="true">
-              <span className={styles.asideSun} />
-              <span className={styles.asideHillBack} />
-              <span className={styles.asideHillFront} />
-              <span className={styles.asideStamp}>{hero.aside.stamp}</span>
-              <span className={styles.asideGlyph}>{hero.aside.glyph}</span>
-            </div>
-
-            <div className={styles.asideBody}>
-              <p className={styles.asideNote}>{hero.aside.note}</p>
-              <dl className={styles.asideMeta}>
+          <div className={styles.heroPortrait}>
+            <aside className={styles.profileCard} aria-label="此刻的状态">
+              <p className={styles.profileLabel}>{hero.aside.label}</p>
+              <div className={styles.profileArt}>
+                <span className={styles.artStamp} aria-hidden="true">
+                  {hero.aside.stamp}
+                </span>
+                <span className={styles.artGlyph} aria-hidden="true">
+                  {hero.aside.glyph}
+                </span>
+                <p className={styles.artNote}>{hero.aside.note}</p>
+              </div>
+              <div className={styles.profileMeta}>
                 {hero.aside.meta.map((item) => (
-                  <div className={styles.asideMetaItem} key={item.label}>
-                    <dt className={styles.asideMetaLabel}>{item.label}</dt>
-                    <dd className={styles.asideMetaValue}>{item.value}</dd>
-                  </div>
+                  <span key={item.label}>
+                    {item.label}{" "}
+                    <span className={styles.metaDivider} aria-hidden="true">
+                      {"//"}
+                    </span>{" "}
+                    {item.value}
+                  </span>
                 ))}
-              </dl>
-              <p className={styles.asideFooter}>{hero.aside.footer}</p>
-            </div>
-          </aside>
+              </div>
+              <span className={styles.profileBadge}>
+                <span className={styles.statusDot} aria-hidden="true" />
+                {hero.aside.badge}
+              </span>
+            </aside>
+          </div>
+        </section>
+
+        <section className={styles.ticker} aria-label="最新动态">
+          <div className={styles.tickerTrack}>
+            {[0, 1].map((group) => (
+              <div
+                className={styles.tickerGroup}
+                aria-hidden={group === 1 ? true : undefined}
+                key={group}
+              >
+                {ticker.map((item, index) => (
+                  <Fragment key={`${item.text}-${index}`}>
+                    <span
+                      className={`${styles.tickerItem} ${
+                        tickerToneClasses[item.tone] ?? ""
+                      }`}
+                    >
+                      {item.text}
+                    </span>
+                    <span className={styles.tickerSep} aria-hidden="true" />
+                  </Fragment>
+                ))}
+              </div>
+            ))}
+          </div>
         </section>
 
         <section
-          className={styles.section}
+          className={`${styles.section} ${styles.aboutSection}`}
           id="about"
           aria-labelledby="about-title"
+          data-reveal
         >
-          <div className={styles.aboutLayout}>
+          <p className={styles.eyebrow}>
+            <span className={styles.eyebrowLine} aria-hidden="true" />
+            {about.eyebrow}
+          </p>
+          <div className={styles.aboutGrid}>
             <div className={styles.aboutHeading}>
-              <p className={styles.sectionLabel}>{about.label}</p>
               <h2 className={styles.aboutTitle} id="about-title">
                 {about.titleLines.map((line) => (
                   <span className={styles.titleLine} key={line}>
@@ -131,30 +168,20 @@ export default function Home() {
                   </span>
                 ))}
               </h2>
-              <svg
-                className={styles.aboutMark}
-                viewBox="0 0 100 100"
-                aria-hidden="true"
-              >
-                <g
-                  fill="none"
-                  stroke="currentColor"
-                  strokeLinecap="round"
-                  strokeWidth="2.6"
-                >
-                  <path d="M50 10v22M50 68v22M10 50h22M68 50h22M22 22l15 15M63 63l15 15M78 22 63 37M37 63 22 78" />
-                </g>
-                <circle cx="50" cy="50" r="6" fill="currentColor" />
-              </svg>
             </div>
 
-            <div className={styles.aboutBody}>
+            <div className={styles.aboutCopy}>
               {about.paragraphs.map((paragraph) => (
                 <p key={paragraph}>{paragraph}</p>
               ))}
-              <dl className={styles.facts}>
+              <ul className={styles.tagList} aria-label="关注的话题">
+                {about.tags.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
+              </ul>
+              <dl className={styles.factsGrid}>
                 {about.facts.map((fact) => (
-                  <div className={styles.fact} key={fact.label}>
+                  <div className={styles.factItem} key={fact.label}>
                     <dt className={styles.factLabel}>{fact.label}</dt>
                     <dd className={styles.factValue}>{fact.value}</dd>
                   </div>
@@ -164,50 +191,68 @@ export default function Home() {
           </div>
         </section>
 
+        <div className={styles.ruleOrnament} aria-hidden="true">
+          <span>✦</span>
+        </div>
+
         <section
-          className={styles.section}
+          className={`${styles.section} ${styles.nowSection}`}
           id="now"
           aria-labelledby="now-title"
         >
-          <div className={styles.nowHeader}>
-            <div>
-              <p className={styles.sectionLabel}>{now.label}</p>
-              <h2 className={styles.nowTitle} id="now-title">
-                {now.titleLines.map((line) => (
-                  <span className={styles.titleLine} key={line}>
-                    {line}
-                  </span>
-                ))}
-              </h2>
-            </div>
-            <p className={styles.nowIntro}>{now.intro}</p>
-          </div>
+          <header className={styles.sectionHead} data-reveal>
+            <p className={styles.eyebrow}>
+              <span className={styles.eyebrowLine} aria-hidden="true" />
+              {now.eyebrow}
+            </p>
+            <h2 className={styles.sectionTitle} id="now-title">
+              <span className={styles.titleLatin}>{now.titleLatin}</span>{" "}
+              <span className={`${styles.titleCn} ${styles.accentOrange}`}>
+                {now.titleCn}
+              </span>
+            </h2>
+            <p className={styles.sectionLead}>{now.intro}</p>
+          </header>
 
-          <ol className={styles.nowList}>
-            {now.items.map((item) => (
-              <li className={styles.nowItem} key={item.index}>
-                <span className={styles.nowIndex} aria-hidden="true">
-                  {item.index}
-                </span>
-                <div className={styles.nowItemCopy}>
-                  <span className={styles.nowTag}>{item.tag}</span>
-                  <h3 className={styles.nowItemTitle}>{item.title}</h3>
+          <div className={styles.nowGrid}>
+            {now.items.map((item, index) => (
+              <article
+                className={`${styles.nowCard} ${
+                  toneClasses[item.tone] ?? ""
+                }`}
+                data-reveal
+                style={
+                  { "--reveal-delay": `${index * 100}ms` } as CSSProperties
+                }
+                key={item.index}
+              >
+                <div className={styles.nowMedia} aria-hidden="true">
+                  <span className={styles.nowMediaLabel}>{item.tag}</span>
+                  <span className={styles.nowMediaIndex}>{item.index}</span>
                 </div>
-                <p className={styles.nowItemDescription}>{item.description}</p>
-                <span className={styles.nowMarker} aria-hidden="true" />
-              </li>
+                <div className={styles.nowCardBody}>
+                  <p className={styles.nowMeta}>{item.meta}</p>
+                  <h3 className={styles.nowCardTitle}>{item.title}</h3>
+                  <p className={styles.nowCardDesc}>{item.description}</p>
+                  <code className={styles.nowCode}>{item.code}</code>
+                </div>
+              </article>
             ))}
-          </ol>
+          </div>
         </section>
 
         <section
-          className={styles.section}
+          className={`${styles.section} ${styles.writingSection}`}
           id="writing"
           aria-labelledby="writing-title"
+          data-reveal
         >
-          <div className={styles.writingPanel}>
-            <div className={styles.writingCopy}>
-              <p className={styles.sectionLabel}>{writing.label}</p>
+          <header className={styles.writingHead}>
+            <div>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowLine} aria-hidden="true" />
+                {writing.eyebrow}
+              </p>
               <h2 className={styles.writingTitle} id="writing-title">
                 {writing.titleLines.map((line) => (
                   <span className={styles.titleLine} key={line}>
@@ -215,33 +260,41 @@ export default function Home() {
                   </span>
                 ))}
               </h2>
-              <p className={styles.writingIntro}>{writing.intro}</p>
             </div>
+            <p className={styles.writingIntro}>{writing.intro}</p>
+          </header>
 
-            <div className={styles.emptyCard}>
-              <span className={styles.emptyTag}>{writing.empty.tag}</span>
-              <div className={styles.emptyBody}>
-                <span className={styles.emptyGlyph} aria-hidden="true">
-                  {writing.empty.glyph}
-                </span>
-                <div>
-                  <h3 className={styles.emptyTitle}>{writing.empty.title}</h3>
-                  <p className={styles.emptyText}>{writing.empty.description}</p>
-                </div>
-              </div>
+          <div className={styles.writingEmpty}>
+            <span className={styles.emptyIndex} aria-hidden="true">
+              /00
+            </span>
+            <div className={styles.emptyMain}>
+              <span className={styles.emptyBadge}>{writing.empty.tag}</span>
+              <h3 className={styles.emptyTitle}>{writing.empty.title}</h3>
+              <p className={styles.emptyText}>{writing.empty.description}</p>
+              <code className={styles.emptyCode}>{writing.empty.code}</code>
             </div>
+            <span className={styles.emptyGlyph} aria-hidden="true">
+              {writing.empty.glyph}
+            </span>
           </div>
         </section>
+
+        <div className={styles.ruleOrnament} aria-hidden="true">
+          <span>✦</span>
+        </div>
 
         <section
           className={`${styles.section} ${styles.contactSection}`}
           id="contact"
           aria-labelledby="contact-title"
+          data-reveal
         >
-          <div className={styles.contactPanel}>
-            <div className={styles.contactCopy}>
-              <p className={`${styles.sectionLabel} ${styles.labelOnDark}`}>
-                {contact.label}
+          <div className={styles.contactGridLayout}>
+            <div>
+              <p className={styles.eyebrow}>
+                <span className={styles.eyebrowLine} aria-hidden="true" />
+                {contact.eyebrow}
               </p>
               <h2 className={styles.contactTitle} id="contact-title">
                 {contact.titleLines.map((line) => (
@@ -251,33 +304,65 @@ export default function Home() {
                 ))}
               </h2>
             </div>
-            <div className={styles.contactAside}>
+
+            <div className={styles.contactCopy}>
               <p className={styles.contactLead}>{contact.lead}</p>
-              <a
-                className={styles.emailLink}
-                href={`mailto:${siteConfig.email}`}
-                aria-label={`发送邮件至 ${siteConfig.email}`}
-              >
-                <span className={styles.emailText}>{siteConfig.email}</span>
-                <span className={styles.emailIcon} aria-hidden="true">
-                  ↗
-                </span>
-              </a>
+              <p className={styles.contactStatus}>
+                <span className={styles.statusDot} aria-hidden="true" />
+                {contact.status}
+              </p>
+              <div className={styles.contactLinks}>
+                <a
+                  className={styles.contactItem}
+                  href={`mailto:${siteConfig.email}`}
+                  aria-label={`发送邮件至 ${siteConfig.email}`}
+                >
+                  <span className={styles.contactLabel}>EMAIL // 邮件</span>
+                  <span className={styles.contactValue}>
+                    {siteConfig.email}{" "}
+                    <span aria-hidden="true">↗</span>
+                  </span>
+                </a>
+                <a
+                  className={styles.contactItem}
+                  href={siteConfig.github}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  <span className={styles.contactLabel}>GITHUB // 代码</span>
+                  <span className={styles.contactValue}>
+                    {siteConfig.githubHandle}{" "}
+                    <span aria-hidden="true">↗</span>
+                  </span>
+                </a>
+              </div>
             </div>
           </div>
         </section>
       </main>
 
       <footer className={styles.footer}>
-        <p className={styles.footerNote}>
-          © {year} {siteConfig.name} · {footer.note}
-        </p>
-        <a className={styles.backToTop} href="#top">
-          {footer.backToTop}
-          <span className={styles.backToTopArrow} aria-hidden="true">
-            ↑
-          </span>
-        </a>
+        <div className={styles.footerInner}>
+          <div className={styles.footerTop}>
+            <p className={styles.footerStatus}>
+              <span className={styles.footerPrompt} aria-hidden="true">
+                &gt;
+              </span>{" "}
+              {footer.status}
+              <span className={styles.footerDim}>{" // "}{footer.note}</span>
+            </p>
+            <a className={styles.footerTopLink} href="#top">
+              {footer.backToTop}
+              <span aria-hidden="true">↑</span>
+            </a>
+          </div>
+          <div className={styles.footerBottom}>
+            <span>
+              © {year} {siteConfig.name}
+            </span>
+            <span className={styles.footerNote}>{footer.noteEn}</span>
+          </div>
+        </div>
       </footer>
     </div>
   );

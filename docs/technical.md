@@ -9,7 +9,7 @@
 - **运行环境**：Node.js 22 及以上
 - **交付形态**：纯静态 HTML、CSS 与 JavaScript，输出到 `out/`
 - **目标平台**：GitHub Pages，同时兼容用户站点和项目站点
-- **当前页面**：单页个人总页面，包含首屏、关于、近况、文章空状态和联系区
+- **当前页面**：深色编辑式单页个人主页：终端开机首屏、滚动动态条、关于、近况卡片、文章空状态、联系区与终端式页脚
 
 > 页面中的人名、简介、邮箱和示例近况都是占位内容。它们集中在 `src/data/site.ts`，正式发布前请统一替换。
 
@@ -41,13 +41,20 @@ pnpm dev
 ├─ .github/workflows/deploy.yml   # GitHub Pages 构建与部署
 ├─ docs/technical.md              # 本文档
 ├─ scripts/check-export.mjs       # 静态导出产物自检
+├─ STYLE.md                       # 视觉与风格约束（唯一风格依据）
 ├─ src/
 │  ├─ app/
+│  │  ├─ fonts/                    # 本地托管的 woff2 字体文件
+│  │  ├─ fonts.ts                  # next/font/local 字体定义
 │  │  ├─ globals.css              # 全局样式重置与设计 token
 │  │  ├─ layout.tsx               # 根布局、metadata、viewport
 │  │  ├─ page.tsx                 # 个人总页面结构
 │  │  ├─ page.module.css          # 首页样式与响应式规则
 │  │  └─ icon.svg                 # 站点图标
+│  ├─ components/
+│  │  ├─ site-header.tsx          # 固定导航、移动菜单、当前区块高亮
+│  │  ├─ site-header.module.css   # 导航样式
+│  │  └─ page-effects.tsx         # 滚动显现（IntersectionObserver）
 │  ├─ config/deployment.ts        # basePath 与站点 URL 推导
 │  └─ data/site.ts                # 页面文案与占位资料
 ├─ AGENTS.md                      # AI 开发约束
@@ -61,22 +68,25 @@ pnpm dev
 
 - 修改姓名、简介、近况、导航和邮箱时，优先编辑 `src/data/site.ts`，不要把文案散落在组件中。
 - 页面结构在 `src/app/page.tsx`，页面样式在 `src/app/page.module.css`。
-- 全局颜色、字体、间距和圆角变量集中在 `src/app/globals.css`。样式以 CSS 变量和 CSS Modules 为主，Tailwind CSS v4 仅作为已有基础能力保留。
+- 全局颜色、字体、间距等变量集中在 `src/app/globals.css`。样式以 CSS 变量和 CSS Modules 为主，Tailwind CSS v4 仅作为已有基础能力保留。
 - 目前所有个人资料均为占位内容；在获得真实资料前不要编造个人经历、账号或联系方式。
-- 项目当前尚未建立 `STYLE.md`，视觉方向确认后应补充风格约束。
+- 视觉方向与组件规范以 `STYLE.md` 为准：深色编辑式排版 + 终端 / 像素游戏感点缀，主强调色为橙色，lime 用于状态，粉 / 青 / 琥珀用于分类。
+- 字体通过 `next/font/local` 加载，文件位于 `src/app/fonts/`（Archivo Display、JetBrains Mono、Silkscreen、Noto Sans SC，均为 SIL OFL 开源字体）。Next.js 会自动把字体资源纳入静态导出并处理 `basePath`；不要改为远程字体请求。
+- `SiteHeader` 与 `PageEffects` 是仅有的客户端组件：前者负责移动菜单与导航高亮，后者负责滚动显现；其余页面保持 Server Component。
 
 ### Next.js 16
 
 - 当前 Next.js 版本较新，使用相关 API 前先阅读 `node_modules/next/dist/docs/` 中的对应文档。
 - 默认使用 Server Component，仅在需要状态、事件或浏览器 API 时添加 `"use client"`。
 - `AGENTS.md` 中由 Next.js 管理的规则区块会被开发或构建过程重写，请保留这些标记区块。
+- `next/font/local` 生成的字体文件位于 `out/_next/static/media/`，会随导出产物一起部署，无需手动复制到 `public/`。
 
 ### 可访问性与响应式
 
 - 保留语义化的 `header`、`main`、`section`、`footer` 与正确标题层级。
 - 装饰性图形需要从辅助技术中隐藏，交互元素需要清晰的键盘焦点样式。
 - 动效需遵守 `prefers-reduced-motion`，颜色对比度应满足 WCAG AA。
-- 样式改动后至少检查 320、375、768、1024 和 1440px 宽度，确认没有横向溢出或文字遮挡。
+- 样式改动后至少检查 320、390、768、1024 和 1440px 宽度，确认没有横向溢出或文字遮挡；移动菜单需验证打开、Esc 关闭与关闭后页面恢复滚动。
 
 更完整的 AI 协作规则、禁止事项与完成定义见 `../AGENTS.md`。
 
