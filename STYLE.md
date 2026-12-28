@@ -99,14 +99,24 @@
 
 ### 有趣的东西与游戏
 
-- `/fun/` 列表页参照 Now：大标题 `FUN 有趣的东西`（拉丁米色、中文橙色）+ 导语 + 卡片网格；每张卡片沿用近况卡片的媒体区、编号、tone 标签、meta、中文标题、说明和 `//` 代码注释，并在底部加等宽 `开始游戏 →` 行动行，颜色用该卡 tone。整张卡片是一个链接，hover 只在桌面指针设备抬升 4px 并把边框换成 tone 色，键盘聚焦时显示全局 lime 焦点环。首张卡片为 lime tone 的「记忆配对」，指向 `/fun/memory/`；新增条目只需在 `siteConfig.fun.items` 增加数据并注册对应静态路由。
+- `/fun/` 列表页参照 Now：大标题 `FUN 有趣的东西`（拉丁米色、中文橙色）+ 导语 + 卡片网格；每张卡片沿用近况卡片的媒体区、编号、tone 标签、meta、中文标题、说明和 `//` 代码注释，并在底部加等宽 `开始游戏 →` 行动行，颜色用该卡 tone。整张卡片是一个链接，hover 只在桌面指针设备抬升 4px 并把边框换成 tone 色，键盘聚焦时显示全局 lime 焦点环。首张卡片为 lime tone 的「记忆配对」，指向 `/fun/memory/`；第二张为 amber tone 的「2048」，编号 `02`、meta `2048 · NUMBER PUZZLE`，指向 `/fun/2048/`；新增条目只需在 `siteConfig.fun.items` 增加数据并注册对应静态路由。
+- 媒体区右上角是可自定义的游戏 logo 插槽：`siteConfig.fun.items[].logo` 填 `src/components/game/logos.tsx` 注册表的 key，命中时在右上角渲染对应组件（宽 `clamp(100px, 42%, 196px)`，距上 / 右约 6–18px），媒体区同时带 `data-has-logo="true"` 以隐藏 `.nowMedia::before` 的默认圆环；字段缺失或 key 未注册时不渲染 logo，回退为原来的 `--tone` 描边圆环 + 外圈柔光。默认 Now 卡片不受影响；媒体区整体仍为 `aria-hidden`，卡片链接名称保持「标题：开始游戏」（如 `记忆配对：开始游戏`、`2048：开始游戏`）。
+- 「记忆配对」logo v1「对星 / MATCHED PAIR」：在 240×240 viewBox 内绘制两枚同款 lime 星芒卡片（`--bg-soft` 卡面、lime 硬边框、橙色小角标、向内轻倾 ±11°），底部由 lime 方框对勾徽章扣合成一对；外圈是一条 lime 细圆环、虚线记忆轨道（32s 匀速旋转，`prefers-reduced-motion` 下停止）以及四角橙 / 粉 / 青 / 琥珀小方块。所有颜色来自 `globals.css` token，使用内联 SVG，不引入位图或外部字体。后续游戏 logo 放 `src/components/game/<game-name>/logo.tsx`（可选 `logo.module.css`）并注册到 `game/logos.tsx`。
+- 「2048」logo v1「二生四 / DOUBLE UP」：240×240 viewBox 内，两枚同款 2 方块（`--bg-soft` 卡面、amber 硬边框、橙色小角标、±6° 轻倾）夹着一个橙色 `+`，向下的小箭头指向一块明亮的 amber 4 方块；外圈沿用细环、虚点轨道（36s 反向旋转，`prefers-reduced-motion` 下停止）与橙 / 粉 / 青 / lime 四角色块。与「对星」保持同系列构图，但以暖色和数字合并语义区分。
 - `/fun/memory/` 游戏页：采用紧凑段头，不再用高留白单栏段头。`SubpageShell compact` 压缩主区域顶部与返回链接下方留白； eyebrow 下方一行左侧为「MEMORY 配对」大标题（`clamp(2.2rem, 4.2vw, 4.2rem)`，拉丁米色 + 中文橙色），右侧为导语（约 31em 宽、与标题底部对齐），≤760px 导语折到标题下方。主体是一个 `--bg-soft` 底、`--line-strong` 边框、顶部 2px 橙线的终端面板。面板顶栏左侧为 lime 方块状态点与 `MEMORY.EXE` 等宽标签，中间是 `PAIRS / MOVES / TIME` 等宽小标签 + 米色展示数字，右侧是描边「重新开始」按钮。
 - 顶栏下是一条难度设置栏：桌面为单行 `// 难度设置` +「方阵大小」下拉 +「配对种类」下拉 + 右对齐的本局摘要（`本局 12 张 · 6 对 · 3 种`）；≤820px 摘要折到下一行，≤560px 隐藏装饰性的 `// 难度设置` 标签，两个下拉等宽并排、字段标签在上，下拉高度 40px。下拉使用原生 `select` + 自绘 `▾`，直角、`--bg` 底、`--line-strong` 边框、`--ink` 文字；hover 边框变橙，focus 使用全局 lime 焦点环，`color-scheme: dark`。
 - 「方阵大小」预设为（列 × 行）：4×3（12 张，默认）、4×4（16 张）、6×4（24 张）、6×6（36 张）、8×6（48 张）；牌桌桌面最大宽度依次为 720 / 720 / 860 / 860 / 980px。≤700px 改用每个预设的移动列数（默认 4×3 为 3 列，其余为 4 列）；≤560px 牌桌间距收紧到 8px、最大宽度 420px。卡片始终为 4:5 直角按钮：背面是 `--bg-card` + 淡网格 + 橙色像素 `?`，正面用对应 tone 的符号与大号字形、底部等宽中文名；配对成功右上角出现 lime 对勾。翻牌使用 0.5s 3D 翻转，`prefers-reduced-motion` 下取消过渡直接显示结果。
 - 「配对种类」可选 1–20 种，实际上限为 `min(20, 总对数)`，选项随方阵大小联动；缩小方阵导致当前种类数超出上限时自动钳制到上限。20 种由 6 个符号（✦ 星光、◆ 菱形、▲ 三角、● 圆点、✚ 十字、■ 方块）与 5 个 tone（orange 橙、teal 青、pink 粉、amber 琥珀、lime 青柠）轮转组合，前六种保持原有符号与色序；卡片名同时写出颜色与形状（如 `橙星光`、`琥珀圆点`），不能只靠颜色区分种类。
 - 配对规则：每种可以有多对，同种卡片数量必为偶数，总对数按种类尽量均分。连续翻开两张同种卡片（形状、颜色都相同）即配对成功，不要求是固定的某一对副本；不同种的两张牌停留约 0.9s 后自动翻回。默认 4×3 方阵配 3 种，每种 2 对（4 张）。切换方阵或种类会立即开始新的一局；「重新开始」「再来一局」沿用当前难度。
 - 面板底部是等宽提示行，通关后替换为结果（`全部配对完成！` + 步数 / 用时）与橙色实心「再来一局 →」按钮。下方 `// HOW TO PLAY / 玩法` 区域用橙色等宽序号列出规则。
-- 游戏状态只在浏览器内计算，不访问服务器、不调用第三方接口，也不写入 `localStorage`；刷新页面即重新开始。
+- 记忆配对的状态只在浏览器内计算，不访问服务器、不调用第三方接口，也不写入 `localStorage`；刷新页面即重新开始。
+- `/fun/2048/` 游戏页：与 `/fun/memory/` 共用紧凑段头与终端面板骨架；标题为「2048 合成」，eyebrow `FUN / 02 — NUMBER PUZZLE`，右侧为导语。顶栏左侧 `2048.EXE` 终端标签（lime 状态点），中间是 `SCORE / 得分`、`BEST / 最佳`、`MOVES / 步数` 三组统计，右侧为描边「重新开始」按钮；合并时在得分上方以 lime 等宽小字飘出 `+N`（减少动效时隐藏）。
+- 2048 牌桌为 4×4 方形：最大宽 540px、居中、`--bg` 底与 `--line-strong` 细边框；内部是 16 个 `--bg-card` 空位（`--line` 细边框、`--gap` 间距）；方块是直角硬边，数字用 Archivo Display 900 / 72% 字宽并按位数逐级缩小字号（2 位、3 位、4 位、5 位以上），方块移动用 transform 过渡 140ms，新方块 160ms 缩放入场、合并方块 190ms 弹跳；`prefers-reduced-motion` 下全部取消。
+- 2048 方块配色按数值升级：2 / 4 为中性深色卡面（2 用 `--ink-soft`，4 用 `--ink`）；8 橙色描边、16 橙色 2px 描边、32 琥珀、64 粉、128 青、256 lime（均为深底彩色描边）；512 青底深字、1024 lime 底深字、2048 amber 底深字，超过 2048 一律米白底深字。所有颜色仅用 `globals.css` token；禁止用大色块铺满整屏或引入渐变/玻璃效果。
+- 2048 操作与规则：方向键、WASD 或在棋盘上按下并拖动（pointer 事件，阈值 24px，`touch-action: none`）移动；每次有效移动才生成新方块（90% 为 2、10% 为 4，落在随机空位）；同一行/列中相邻同值两两合并并只合并一次，新合成方块当回合不再合并；合并值累加进得分，移动步数加 1；无效方向不改变任何状态也不生成方块。初始棋盘和种子固定（`INITIAL_SEED = 0x2048`，2 在 r0c1 与 r3c3）以保证静态 HTML 与客户端首次渲染一致；新游戏才使用随机种子。
+- 2048 的「最高分」持久化在 `localStorage` 的 `huyuloong:2048:best`，只保存这个非敏感数值，不保存对局、不发起请求、不做统计追踪；当前对局只在内存中，刷新即重新开始。存储不可用时退化为仅内存最高分。布局与组件见 `siteConfig.game2048`、`src/components/game/2048/logic.ts` 与同目录组件。
+- 2048 达成目标（首次合成 2048）时在棋盘上覆盖深色弹层，标签 `// TARGET_2048.ACHIEVED`、lime 标题「2048 达成！」、继续挑战与再来一局两个按钮；`hasWon` 后点「继续挑战」置 `keepPlaying`，同一局不再重复弹窗。棋盘已满且横竖均无相邻同值时显示「没有可移动的方块了」弹层与「再来一局」；弹层出现时方向键与滑动暂停生效，自动把焦点移到主按钮，按钮操作后焦点回到棋盘。弹层为 `role="dialog" aria-modal="true"`，标题用 `aria-labelledby` 关联。
+- 2048 可访问性：棋盘 `role="group"`、`tabIndex=0`、`aria-label` 含当前最大方块，`aria-describedby` 指向底部提示；装饰性的空位与方块层整体 `aria-hidden`；每次有效移动通过独立 `role="status" aria-live="polite"` 区域播报方向、合并值、当前分数与胜负结果；数字仅用颜色区分等级，不依赖颜色表达可操作性。引导区为 `// HOW TO PLAY / 玩法` 的五条规则，说明最高分仅存本机。
 
 ### Hero 档案卡
 
@@ -164,8 +174,8 @@
 | ≤820px | Now 卡片变为单列；媒体区比例改为 16:7；游戏设置的本局摘要折到下一行 |
 | ≤760px | Header 高 68px；Hero 标题放大到约 31vw；字号与间距进入移动版节奏；游戏玩法区改为单列；游戏页导语折到标题下方 |
 | ≤700px | 记忆配对牌桌改用预设的移动列数（默认 4×3 为 3 列，其余为 4 列） |
-| ≤560px | 首屏按钮通栏；联系网格变单列；Now 媒体区改为 16:8；记忆配对设置区两个下拉并排、标签在上；工具栏换行、统计标签只留中文；牌桌间距收紧到 8px |
-| ≤380px | 事实网格变单列；进一步收紧极小屏标题与徽章字号 |
+| ≤560px | 首屏按钮通栏；联系网格变单列；Now 媒体区改为 16:8；记忆配对设置区两个下拉并排、标签在上；2048 与游戏工具栏换行、统计标签只留中文；牌桌间距收紧到 8px；2048 弹层收紧内边距、字号与按钮高度 |
+| ≤380px | 事实网格变单列；进一步收紧极小屏标题与徽章字号；2048 工具栏内边距与棋盘外留白收紧 |
 
 每次视觉改动至少验证 320、390、768、1024、1440px：无横向溢出、无遮挡、无截断、无失效锚点或站内链接。移动端菜单需支持点击展开、Esc 关闭、点击链接关闭并锁定背景滚动；顶部五个导航项都应到达独立页面并能通过左上角品牌返回首页。
 
@@ -176,7 +186,8 @@
 - 独立页面路由：`src/app/about/page.tsx`、`src/app/now/page.tsx`、`src/app/writing/page.tsx`、`src/app/contact/page.tsx`
 - 复用内容区块（`src/components/section/`）：`about-section/index.tsx`、`now-section/index.tsx`、`writing-section/index.tsx`、`contact-section/index.tsx`
 - 有趣的东西列表：`src/app/fun/page.tsx`、`src/components/section/fun-section/index.tsx`
-- 首个游戏（记忆配对）：`src/app/fun/memory/page.tsx`、`src/components/game/memory-match/index.tsx`、`memory-match.module.css`；后续游戏按 `src/components/game/<game-name>/` 归类
+- 首个游戏（记忆配对）：`src/app/fun/memory/page.tsx`、`src/components/game/memory-match/index.tsx`、`memory-match.module.css`、`logo.tsx`、`logo.module.css`
+- 第二个游戏（2048）：`src/app/fun/2048/page.tsx`、`src/components/game/2048/index.tsx`、`logic.ts`、`2048.module.css`、`logo.tsx`、`logo.module.css`；游戏 logo 注册表：`src/components/game/logos.tsx`；后续游戏按 `src/components/game/<game-name>/` 归类
 - 布局外壳（`src/components/layout/`）：子页面外壳 `subpage-shell/index.tsx`、`subpage-shell.module.css`；页脚 `site-footer/index.tsx`；导航 `site-header/index.tsx`、`site-header.module.css`；滚动显现 `page-effects/index.tsx`
 - 字体：`src/app/fonts.ts`、`src/app/fonts/*.woff2`
 - 可见文案：`src/data/site.ts`

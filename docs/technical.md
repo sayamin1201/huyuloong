@@ -9,7 +9,7 @@
 - **运行环境**：Node.js 22 及以上
 - **交付形态**：纯静态 HTML、CSS 与 JavaScript，输出到 `out/`
 - **目标平台**：GitHub Pages，同时兼容用户站点和项目站点
-- **页面结构**：深色编辑式多页面个人主页：首页 `/` 包含终端开机首屏、滚动动态条和内容概览；「关于 / 近况 / 文章 / 有趣的东西 / 联系」分别是 `/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/` 独立静态页面；「有趣的东西」的卡片列表下挂第一个小游戏「记忆配对」`/fun/memory/`
+- **页面结构**：深色编辑式多页面个人主页：首页 `/` 包含终端开机首屏、滚动动态条和内容概览；「关于 / 近况 / 文章 / 有趣的东西 / 联系」分别是 `/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/` 独立静态页面；「有趣的东西」的卡片列表下挂第一个小游戏「记忆配对」`/fun/memory/` 与数字合并小游戏「2048」`/fun/2048/`
 
 > 页面中的人名、简介、邮箱和示例近况都是占位内容。它们集中在 `src/data/site.ts`，正式发布前请统一替换。
 
@@ -55,13 +55,23 @@ pnpm dev
 │  │  ├─ writing/page.tsx         # 文章独立页
 │  │  ├─ fun/page.tsx             # 有趣的东西卡片列表页
 │  │  ├─ fun/memory/page.tsx      # 记忆配对游戏页
+│  │  ├─ fun/2048/page.tsx        # 2048 数字合并游戏页
 │  │  ├─ contact/page.tsx         # 联系独立页
 │  │  └─ icon.svg                 # 站点图标
 │  ├─ components/
 │  │  ├─ game/
+│  │  │  ├─ logos.tsx                  # 游戏 logo 注册表（可选字段）
+│  │  │  ├─ 2048/
+│  │  │  │  ├─ index.tsx               # 2048（客户端组件）
+│  │  │  │  ├─ logic.ts                # 纯函数：移动、合并、计分、生成、判负
+│  │  │  │  ├─ 2048.module.css
+│  │  │  │  ├─ logo.tsx                # 2048 logo v1（二生四）
+│  │  │  │  └─ logo.module.css
 │  │  │  └─ memory-match/
 │  │  │     ├─ index.tsx              # 记忆配对（客户端组件）
-│  │  │     └─ memory-match.module.css
+│  │  │     ├─ memory-match.module.css
+│  │  │     ├─ logo.tsx               # 记忆配对 logo v1（对星）
+│  │  │     └─ logo.module.css
 │  │  ├─ layout/
 │  │  │  ├─ page-effects/index.tsx   # 滚动显现（IntersectionObserver）
 │  │  │  ├─ site-footer/index.tsx    # 首页与子页面共用页脚
@@ -90,11 +100,14 @@ pnpm dev
 
 - 修改姓名、简介、近况、导航和邮箱时，优先编辑 `src/data/site.ts`，不要把文案散落在组件中。
 - 首页结构在 `src/app/page.tsx`，内容区块在 `src/components/section/*-section/index.tsx`，共享样式在 `src/app/page.module.css`。
-- `src/components/` 按职责分三类，不要把组件目录直接平铺在 `components/` 根目录：`game/<game-name>/` 放独立小游戏（每个游戏一个 kebab-case 目录，当前为 `game/memory-match/`，后续新增游戏沿用此结构）；`layout/` 放跨页面布局与全局外壳（`site-header`、`site-footer`、`subpage-shell`、`page-effects`）；`section/` 放页面内容区块（`about-section`、`now-section`、`writing-section`、`fun-section`、`contact-section`）。每个组件目录入口统一为 `index.tsx`，组件专属样式放同目录的 `<name>.module.css`；外部通过 `@/components/<category>/<name>` 导入（解析到目录入口），同一分类内部可用相对路径；不要把组件文件重新平铺到 `components/` 根目录。
+- `src/components/` 按职责分三类，不要把组件目录直接平铺在 `components/` 根目录：`game/<game-name>/` 放独立小游戏（每个游戏一个小写目录名，当前为 `game/memory-match/`、`game/2048/`，后续新增游戏沿用此结构）；`layout/` 放跨页面布局与全局外壳（`site-header`、`site-footer`、`subpage-shell`、`page-effects`）；`section/` 放页面内容区块（`about-section`、`now-section`、`writing-section`、`fun-section`、`contact-section`）。每个组件目录入口统一为 `index.tsx`，组件专属样式放同目录的 `<name>.module.css`；外部通过 `@/components/<category>/<name>` 导入（解析到目录入口），同一分类内部可用相对路径；不要把组件文件重新平铺到 `components/` 根目录。
 - 顶部导航的 `href` 指向 `/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/` 等独立路由（顺序为 关于 / 近况 / 文章 / 有趣的东西 / 联系），不要改回 `#about` 这类页内锚点；所有站内跳转使用 `next/link` 以自动适配 `basePath`。
 - 左上角品牌与一级子页面的「返回首页」都指向 `/`；`/fun/` 下的游戏页用 `SubpageShell` 的 `backHref="/fun/"` / `backLabel="返回有趣的东西"` 返回列表，并传 `compact` 压缩顶部留白（该模式只用于游戏页，不改变其他子页面节奏）。子页面用 `SubpageShell` 包裹，并向复用的 Section 组件传入 `headingLevel="h1"`，首页保持 `h2`，每页只有一个 `h1`。
 - `FunSection` 复用 `page.module.css` 的 Now 段头与 `nowGrid` / `nowCard` 视觉，卡片数据在 `siteConfig.fun.items`（`href` 指向对应静态游戏页），整张卡片是 `next/link` 且 `prefetch={false}`。新增条目时同时补上对应路由。
+- 卡片媒体区右上角支持可选的游戏 logo：`siteConfig.fun.items[].logo` 填注册表 key，`FunSection` 从 `src/components/game/logos.tsx` 取对应组件渲染，并在媒体区设置 `data-has-logo="true"` 以隐藏 `.nowMedia::before` 的默认圆环；字段缺失或 key 未注册时不渲染 logo，自动回退到原有 `--tone` 圆环。logo 使用内联 SVG，不依赖 `public/` 与 `basePath`；媒体区仍整体 `aria-hidden`。后续游戏把 logo 放 `game/<game-name>/logo.tsx`（可选 `logo.module.css`）并注册到 `game/logos.tsx`。
 - 记忆配对是纯客户端小游戏：牌组洗牌、翻牌、配对、步数、计时与结果都在浏览器内完成，不请求服务器；固定初始种子保证静态 HTML 与客户端首次渲染一致，后续切换难度、「重新开始」或「再来一局」再换随机种子。方阵预设、默认难度与 20 种形状颜色数据在 `siteConfig.memory.presets` / `defaults` / `symbols`。每种卡片数必为偶数且可有多对；`buildBoard()` 把「总对数」尽量均分给所选种类，`handleCardClick()` 只比较两张卡的种类索引——连续翻开的两张同种卡片即可配对，不绑定固定副本。当前难度由 `settings`（方阵预设与种类数）和一个新的随机种子共同驱动牌局；缩小方阵使种类上限降低时，`handlePresetChange()` 会把种类数钳制到 `min(20, 总对数)`。视觉规范见 `STYLE.md` 的「有趣的东西与游戏」一节。
+- 2048 是纯客户端数字合并小游戏：`src/components/game/2048/logic.ts` 以纯函数实现 `createInitialState()`、`move()`、`isGameOver()`、`getMaxTile()`，不依赖 React 或浏览器 API，便于用 Node 直接做单元测试。`move()` 对四个方向逐行/列压缩，相邻同值两两合并且只合并一次；返回新状态、是否有效移动、本步得分、合并值列表与是否首次达成 2048；有效移动后才在随机空位生成新方块（90% 为 2、10% 为 4）。初始棋盘使用固定种子 `INITIAL_SEED = 0x2048`（2 在 r0c1 与 r3c3）以保证静态 HTML 与客户端 hydration 一致；`index.tsx` 在事件处理器内调用 `Math.random`，初始渲染不读取随机数或时间。
+- 2048 的组件 `Game2048`（`index.tsx`）用 `useState` 保存单个 `GameState`（`tiles`、`score`、`moves`、`nextId`、`hasWon`、`keepPlaying`），`useSyncExternalStore` + 模块级监听器读取 `localStorage` 中的 `huyuloong:2048:best`（服务端快照固定为 0，避免 hydration 不一致）；只在产生新最高分时写入该键，存储不可用时退化为仅内存。当前对局不持久化。键盘监听挂在 `window`，映射方向键与 WASD；`pointerdown/up/cancel` 实现 24px 阈值滑动，`touch-action: none` 只作用于棋盘；弹层出现时暂停输入，把焦点移到主按钮，操作后还给棋盘。`prefers-reduced-motion` 下关闭方块移动/缩放、弹层渐入、得分飘字与终端闪烁。数据在 `siteConfig.game2048`，两套游戏 logo 在 `src/components/game/2048/logo.tsx` 与 `src/components/game/memory-match/logo.tsx`，注册于 `src/components/game/logos.tsx`，卡片条目并用 `logo` 字段引用。视觉与交互细则见 `STYLE.md` 的「有趣的东西与游戏」一节。
 - 全局颜色、字体、间距等变量集中在 `src/app/globals.css`。样式以 CSS 变量和 CSS Modules 为主，Tailwind CSS v4 仅作为已有基础能力保留。
 - 目前所有个人资料均为占位内容；在获得真实资料前不要编造个人经历、账号或联系方式。
 - 视觉方向与组件规范以 `STYLE.md` 为准：深色编辑式排版 + 终端 / 像素游戏感点缀，主强调色为橙色，lime 用于状态，粉 / 青 / 琥珀用于分类。
@@ -208,7 +221,7 @@ Remove-Item Env:GITHUB_REPOSITORY
 `scripts/check-export.mjs` 不依赖额外包，会检查：
 
 - `out/index.html` 和 `out/404.html` 是否存在
-- `out/about/index.html`、`out/now/index.html`、`out/writing/index.html`、`out/fun/index.html`、`out/fun/memory/index.html`、`out/contact/index.html` 是否都存在
+- `out/about/index.html`、`out/now/index.html`、`out/writing/index.html`、`out/fun/index.html`、`out/fun/memory/index.html`、`out/fun/2048/index.html`、`out/contact/index.html` 是否都存在
 - 每个页面的绝对 `src` / `href` 引用是否都能在 `out/` 中找到（目录路由映射到其 `index.html`），并且没有越出输出目录
 - 导出的 `basePath` 是否与 `NEXT_PUBLIC_BASE_PATH` / `GITHUB_REPOSITORY` 推导结果一致
 - 首页是否包含指向五个一级独立页面（`/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/`）的导航链接

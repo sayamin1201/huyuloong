@@ -1,6 +1,7 @@
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import styles from "@/app/page.module.css";
+import { gameLogos } from "@/components/game/logos";
 import { siteConfig } from "@/data/site";
 
 type HeadingLevel = "h1" | "h2";
@@ -43,36 +44,53 @@ export default function FunSection({
       </header>
 
       <div className={styles.nowGrid}>
-        {fun.items.map((item, index) => (
-          <Link
-            className={`${styles.nowCard} ${styles.funCard} ${
-              toneClasses[item.tone] ?? ""
-            }`}
-            href={item.href}
-            key={item.href}
-            prefetch={false}
-            aria-label={`${item.title}：${item.action}`}
-            data-reveal
-            style={{ "--reveal-delay": `${index * 100}ms` } as CSSProperties}
-          >
-            <div className={styles.nowMedia} aria-hidden="true">
-              <span className={styles.nowMediaLabel}>{item.tag}</span>
-              <span className={styles.nowMediaIndex}>{item.index}</span>
-            </div>
-            <div className={styles.nowCardBody}>
-              <p className={styles.nowMeta}>{item.meta}</p>
-              <CardHeading className={styles.nowCardTitle}>
-                {item.title}
-              </CardHeading>
-              <p className={styles.nowCardDesc}>{item.description}</p>
-              <code className={styles.nowCode}>{item.code}</code>
-              <span className={styles.funCardAction} aria-hidden="true">
-                {item.action}
-                <span className={styles.funCardArrow}>→</span>
-              </span>
-            </div>
-          </Link>
-        ))}
+        {fun.items.map((item, index) => {
+          const logoId =
+            "logo" in item && typeof item.logo === "string"
+              ? item.logo
+              : undefined;
+          const Logo = logoId ? gameLogos[logoId] : undefined;
+
+          return (
+            <Link
+              className={`${styles.nowCard} ${styles.funCard} ${
+                toneClasses[item.tone] ?? ""
+              }`}
+              href={item.href}
+              key={item.href}
+              prefetch={false}
+              aria-label={`${item.title}：${item.action}`}
+              data-reveal
+              style={{ "--reveal-delay": `${index * 100}ms` } as CSSProperties}
+            >
+              <div
+                className={styles.nowMedia}
+                data-has-logo={Logo ? "true" : undefined}
+                aria-hidden="true"
+              >
+                <span className={styles.nowMediaLabel}>{item.tag}</span>
+                <span className={styles.nowMediaIndex}>{item.index}</span>
+                {Logo ? (
+                  <span className={styles.funMediaLogo}>
+                    <Logo />
+                  </span>
+                ) : null}
+              </div>
+              <div className={styles.nowCardBody}>
+                <p className={styles.nowMeta}>{item.meta}</p>
+                <CardHeading className={styles.nowCardTitle}>
+                  {item.title}
+                </CardHeading>
+                <p className={styles.nowCardDesc}>{item.description}</p>
+                <code className={styles.nowCode}>{item.code}</code>
+                <span className={styles.funCardAction} aria-hidden="true">
+                  {item.action}
+                  <span className={styles.funCardArrow}>→</span>
+                </span>
+              </div>
+            </Link>
+          );
+        })}
       </div>
     </section>
   );

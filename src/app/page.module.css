@@ -877,6 +877,28 @@
   padding-bottom: clamp(50px, 7vw, 110px);
 }
 
+.nowMedia[data-has-logo="true"]::before {
+  display: none;
+  content: none;
+}
+
+.funMediaLogo {
+  position: absolute;
+  z-index: 2;
+  top: clamp(6px, 3.4%, 16px);
+  right: clamp(8px, 2.8%, 18px);
+  display: block;
+  width: clamp(100px, 42%, 196px);
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+
+.funMediaLogo svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .funCard {
   color: inherit;
 }
