@@ -34,13 +34,14 @@
 - 使用 App Router + `src/` 目录；路径别名 `@/*` 指向 `src/*`。默认写 Server Component，只有需要 state、事件处理或浏览器 API 时才给最小范围的组件加 `"use client"`。
 - 多页面站内 `next/link` 保持 `prefetch={false}`：当前 Next.js 静态导出的默认预取会请求不存在的路由级 payload 并产生 404，关闭后点击跳转仍正常。
 - `LayoutProps<"/">` 等类型由 Next.js 生成；改动后以 `pnpm build` 的类型检查为准，不手写重复的框架类型。
-- `AGENTS.md` 中由 Next.js 管理的 `<!-- BEGIN:nextjs-agent-rules -->` 与 `<!-- BEGIN:nextjs-agent-upgrade -->` 区块可能被 `next dev` / `next build` 重写，保留标记和区块。项目自身的约束写在这些区块之外。
+- `AGENTS.md` 末尾由 Next.js 管理的 nextjs-agent-rules 与 nextjs-agent-upgrade 区块可能被 `next dev` / `next build` 重写，保留其标记和区块。项目自身的约束写在这些区块之外；正文里不要原样写出管理区块的起始标记，否则 Next 的生成器会从正文中的第一处标记开始替换，误删中间的约束内容。
 - 图片放 `public/`，`next/image` 已配置 `images.unoptimized: true`；使用 `next/image` 时仍需自行处理 `basePath` 前缀。静态导出不会运行默认图片优化服务。
 
 ## 4. 代码、内容与视觉
 
 - 文案与个人资料集中在 `src/data/site.ts`，优先改数据而不是把文字散落在 JSX 中；引用多行标题时保留 `titleLines` 的手动分行结构，并在窄屏检查溢出。
-- 顶部导航指向 `/about/`、`/now/`、`/writing/`、`/contact/` 独立页面，不要改回首页区块锚点；站内链接使用 `next/link`。左上角品牌与子页面「返回首页」链接到 `/`，子页面复用 Section 组件并传 `headingLevel="h1"`，首页保持 `h2`。
+- 顶部导航指向 `/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/` 独立页面，不要改回首页区块锚点；站内链接使用 `next/link`。左上角品牌与一级子页面「返回首页」链接到 `/`，子页面复用 Section 组件并传 `headingLevel="h1"`，首页保持 `h2`；`/fun/` 下的游戏页是列表的子页面，通过 `SubpageShell` 的 `backHref` 返回 `/fun/`，每页仍保持唯一 `h1`。
+- `src/components/` 按职责分目录，不要把组件目录直接平铺在根目录：`game/<game-name>/` 放独立小游戏（每个游戏一个 kebab-case 目录，新增游戏沿用此结构，当前为 `game/memory-match/`）；`layout/` 放跨页面布局与全局外壳（`site-header`、`site-footer`、`subpage-shell`、`page-effects`）；`section/` 放页面内容区块（`about-section`、`now-section`、`writing-section`、`fun-section`、`contact-section`）。组件目录入口统一为 `index.tsx`，专属样式放同目录 `<name>.module.css`；外部通过 `@/components/<category>/<name>` 导入，分类内部可用相对路径。
 - 颜色、字体、间距、圆角等共享视觉决策必须使用 `src/app/globals.css` 中的设计 token，不在组件里散落重复的魔法色值；插画内部的渐变、透明叠加等局部细节可以留在对应 CSS Module。页面级样式放 CSS Modules。项目已带 Tailwind CSS v4，但不要同时引入另一套 UI 框架或 CSS-in-JS。
 - `STYLE.md` 是风格唯一依据，不要凭个人偏好另起炉灶；需要偏离时先更新文档并说明理由。
 - TypeScript `strict`；不使用 `any` 逃避类型；不通过禁用 ESLint 规则来掩盖问题。组件与类名用清晰语义命名，避免巨型单文件；可复用结构及时抽为组件。
@@ -72,10 +73,12 @@ pnpm verify     # 依次执行 lint、build、check:export
 | 想改什么 | 先看哪里 |
 | --- | --- |
 | 姓名、简介、近况、邮箱、导航 | `src/data/site.ts` |
-| 首页 / 独立页面 / 区块组件 | `src/app/page.tsx`、`src/app/*/page.tsx`、`src/components/*-section/index.tsx` |
+| 首页 / 独立页面 / 内容区块 | `src/app/page.tsx`、`src/app/*/page.tsx`、`src/components/section/*-section/index.tsx` |
+| 导航 / 页脚 / 子页面外壳 / 滚动显现 | `src/components/layout/site-header/`、`site-footer/`、`subpage-shell/`、`page-effects/` |
 | 首页视觉与响应式 | `src/app/page.module.css`、`src/app/globals.css` |
 | 字体、颜色、圆角、间距 token | `src/app/globals.css` |
 | 页面标题、描述、Open Graph | `src/app/layout.tsx` |
+| 有趣的东西列表与游戏 | `src/app/fun/page.tsx`、`src/app/fun/memory/page.tsx`、`src/components/section/fun-section/`、`src/components/game/memory-match/` |
 | 站点图标 | `src/app/icon.svg` |
 | `basePath` / 站点 URL 推导 | `src/config/deployment.ts` |
 | 导出产物自检 | `scripts/check-export.mjs` |

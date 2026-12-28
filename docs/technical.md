@@ -9,7 +9,7 @@
 - **运行环境**：Node.js 22 及以上
 - **交付形态**：纯静态 HTML、CSS 与 JavaScript，输出到 `out/`
 - **目标平台**：GitHub Pages，同时兼容用户站点和项目站点
-- **页面结构**：深色编辑式多页面个人主页：首页 `/` 包含终端开机首屏、滚动动态条和内容概览；「关于 / 近况 / 文章 / 联系」分别是 `/about/`、`/now/`、`/writing/`、`/contact/` 四个独立静态页面
+- **页面结构**：深色编辑式多页面个人主页：首页 `/` 包含终端开机首屏、滚动动态条和内容概览；「关于 / 近况 / 文章 / 有趣的东西 / 联系」分别是 `/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/` 独立静态页面；「有趣的东西」的卡片列表下挂第一个小游戏「记忆配对」`/fun/memory/`
 
 > 页面中的人名、简介、邮箱和示例近况都是占位内容。它们集中在 `src/data/site.ts`，正式发布前请统一替换。
 
@@ -53,21 +53,30 @@ pnpm dev
 │  │  ├─ about/page.tsx           # 关于独立页
 │  │  ├─ now/page.tsx             # 近况独立页
 │  │  ├─ writing/page.tsx         # 文章独立页
+│  │  ├─ fun/page.tsx             # 有趣的东西卡片列表页
+│  │  ├─ fun/memory/page.tsx      # 记忆配对游戏页
 │  │  ├─ contact/page.tsx         # 联系独立页
 │  │  └─ icon.svg                 # 站点图标
 │  ├─ components/
-│  │  ├─ about-section/index.tsx  # 首页 / 子页面复用的内容区块
-│  │  ├─ contact-section/index.tsx
-│  │  ├─ now-section/index.tsx
-│  │  ├─ writing-section/index.tsx
-│  │  ├─ page-effects/index.tsx   # 滚动显现（IntersectionObserver）
-│  │  ├─ site-footer/index.tsx    # 首页与子页面共用页脚
-│  │  ├─ site-header/
-│  │  │  ├─ index.tsx             # 固定导航、移动菜单、当前页面高亮
-│  │  │  └─ site-header.module.css
-│  │  └─ subpage-shell/
-│  │     ├─ index.tsx             # 子页面外壳与「返回首页」
-│  │     └─ subpage-shell.module.css
+│  │  ├─ game/
+│  │  │  └─ memory-match/
+│  │  │     ├─ index.tsx              # 记忆配对（客户端组件）
+│  │  │     └─ memory-match.module.css
+│  │  ├─ layout/
+│  │  │  ├─ page-effects/index.tsx   # 滚动显现（IntersectionObserver）
+│  │  │  ├─ site-footer/index.tsx    # 首页与子页面共用页脚
+│  │  │  ├─ site-header/
+│  │  │  │  ├─ index.tsx             # 固定导航、移动菜单、当前页面高亮
+│  │  │  │  └─ site-header.module.css
+│  │  │  └─ subpage-shell/
+│  │  │     ├─ index.tsx             # 子页面外壳、返回链接与紧凑模式
+│  │  │     └─ subpage-shell.module.css
+│  │  └─ section/
+│  │     ├─ about-section/index.tsx    # 首页 / 子页面复用的内容区块
+│  │     ├─ contact-section/index.tsx
+│  │     ├─ now-section/index.tsx
+│  │     ├─ writing-section/index.tsx
+│  │     └─ fun-section/index.tsx      # 有趣的东西卡片（整卡链接）
 │  ├─ config/deployment.ts        # basePath 与站点 URL 推导
 │  └─ data/site.ts                # 页面文案与占位资料
 ├─ AGENTS.md                      # AI 开发约束
@@ -80,15 +89,17 @@ pnpm dev
 ### 内容与样式
 
 - 修改姓名、简介、近况、导航和邮箱时，优先编辑 `src/data/site.ts`，不要把文案散落在组件中。
-- 首页结构在 `src/app/page.tsx`，内容区块在 `src/components/*-section/index.tsx`，共享样式在 `src/app/page.module.css`。
-- `src/components/` 采用“一个组件一个目录”：目录名保持 kebab-case，入口统一为 `index.tsx`，组件专属样式放同目录的 `<name>.module.css`。外部通过 `@/components/<name>` 导入（解析到目录入口）；不要把组件文件重新平铺到 `components/` 根目录。
-- 顶部导航的 `href` 指向 `/about/`、`/now/`、`/writing/`、`/contact/` 等独立路由，不要改回 `#about` 这类页内锚点；所有站内跳转使用 `next/link` 以自动适配 `basePath`。
-- 左上角品牌与子页面的「返回首页」都指向 `/`；子页面用 `SubpageShell` 包裹，并向复用的 Section 组件传入 `headingLevel="h1"`，首页保持 `h2`，每页只有一个 `h1`。
+- 首页结构在 `src/app/page.tsx`，内容区块在 `src/components/section/*-section/index.tsx`，共享样式在 `src/app/page.module.css`。
+- `src/components/` 按职责分三类，不要把组件目录直接平铺在 `components/` 根目录：`game/<game-name>/` 放独立小游戏（每个游戏一个 kebab-case 目录，当前为 `game/memory-match/`，后续新增游戏沿用此结构）；`layout/` 放跨页面布局与全局外壳（`site-header`、`site-footer`、`subpage-shell`、`page-effects`）；`section/` 放页面内容区块（`about-section`、`now-section`、`writing-section`、`fun-section`、`contact-section`）。每个组件目录入口统一为 `index.tsx`，组件专属样式放同目录的 `<name>.module.css`；外部通过 `@/components/<category>/<name>` 导入（解析到目录入口），同一分类内部可用相对路径；不要把组件文件重新平铺到 `components/` 根目录。
+- 顶部导航的 `href` 指向 `/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/` 等独立路由（顺序为 关于 / 近况 / 文章 / 有趣的东西 / 联系），不要改回 `#about` 这类页内锚点；所有站内跳转使用 `next/link` 以自动适配 `basePath`。
+- 左上角品牌与一级子页面的「返回首页」都指向 `/`；`/fun/` 下的游戏页用 `SubpageShell` 的 `backHref="/fun/"` / `backLabel="返回有趣的东西"` 返回列表，并传 `compact` 压缩顶部留白（该模式只用于游戏页，不改变其他子页面节奏）。子页面用 `SubpageShell` 包裹，并向复用的 Section 组件传入 `headingLevel="h1"`，首页保持 `h2`，每页只有一个 `h1`。
+- `FunSection` 复用 `page.module.css` 的 Now 段头与 `nowGrid` / `nowCard` 视觉，卡片数据在 `siteConfig.fun.items`（`href` 指向对应静态游戏页），整张卡片是 `next/link` 且 `prefetch={false}`。新增条目时同时补上对应路由。
+- 记忆配对是纯客户端小游戏：牌组洗牌、翻牌、配对、步数、计时与结果都在浏览器内完成，不请求服务器；固定初始种子保证静态 HTML 与客户端首次渲染一致，后续切换难度、「重新开始」或「再来一局」再换随机种子。方阵预设、默认难度与 20 种形状颜色数据在 `siteConfig.memory.presets` / `defaults` / `symbols`。每种卡片数必为偶数且可有多对；`buildBoard()` 把「总对数」尽量均分给所选种类，`handleCardClick()` 只比较两张卡的种类索引——连续翻开的两张同种卡片即可配对，不绑定固定副本。当前难度由 `settings`（方阵预设与种类数）和一个新的随机种子共同驱动牌局；缩小方阵使种类上限降低时，`handlePresetChange()` 会把种类数钳制到 `min(20, 总对数)`。视觉规范见 `STYLE.md` 的「有趣的东西与游戏」一节。
 - 全局颜色、字体、间距等变量集中在 `src/app/globals.css`。样式以 CSS 变量和 CSS Modules 为主，Tailwind CSS v4 仅作为已有基础能力保留。
 - 目前所有个人资料均为占位内容；在获得真实资料前不要编造个人经历、账号或联系方式。
 - 视觉方向与组件规范以 `STYLE.md` 为准：深色编辑式排版 + 终端 / 像素游戏感点缀，主强调色为橙色，lime 用于状态，粉 / 青 / 琥珀用于分类。
 - 字体通过 `next/font/local` 加载，文件位于 `src/app/fonts/`（Archivo Display、JetBrains Mono、Silkscreen、Noto Sans SC，均为 SIL OFL 开源字体）。Next.js 会自动把字体资源纳入静态导出并处理 `basePath`；不要改为远程字体请求。
-- `SiteHeader` 与 `PageEffects` 是仅有的客户端组件：前者负责移动菜单和基于 `usePathname()` 的当前页面高亮，后者负责滚动显现；其余页面与区块保持 Server Component。
+- 客户端组件只有三个：`SiteHeader`（移动菜单和基于 `usePathname()` 的当前页面高亮）、`PageEffects`（滚动显现）与 `MemoryGame`（记忆配对状态与计时）；其余页面与区块保持 Server Component。
 
 ### Next.js 16
 
@@ -197,10 +208,10 @@ Remove-Item Env:GITHUB_REPOSITORY
 `scripts/check-export.mjs` 不依赖额外包，会检查：
 
 - `out/index.html` 和 `out/404.html` 是否存在
-- `out/about/index.html`、`out/now/index.html`、`out/writing/index.html`、`out/contact/index.html` 是否都存在
+- `out/about/index.html`、`out/now/index.html`、`out/writing/index.html`、`out/fun/index.html`、`out/fun/memory/index.html`、`out/contact/index.html` 是否都存在
 - 每个页面的绝对 `src` / `href` 引用是否都能在 `out/` 中找到（目录路由映射到其 `index.html`），并且没有越出输出目录
 - 导出的 `basePath` 是否与 `NEXT_PUBLIC_BASE_PATH` / `GITHUB_REPOSITORY` 推导结果一致
-- 首页是否包含指向四个独立页面的导航链接
+- 首页是否包含指向五个一级独立页面（`/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/`）的导航链接
 - 每个页面的页内 `#` 锚点是否都有对应的 `id`
 - 每个页面是否包含 `zh-CN` 语言标记、`main` 地标和唯一的 `h1`，以及是否残留 create-next-app 默认文案
 

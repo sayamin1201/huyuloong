@@ -15,6 +15,8 @@ const requiredPages = [
   "about/index.html",
   "now/index.html",
   "writing/index.html",
+  "fun/index.html",
+  "fun/memory/index.html",
   "contact/index.html",
 ];
 
@@ -193,7 +195,7 @@ for (const page of requiredPages) {
   checkedPages += 1;
 }
 
-for (const route of ["about", "now", "writing", "contact"]) {
+for (const route of ["about", "now", "writing", "fun", "contact"]) {
   const expectedHref = `${expectedBasePath}/${route}/`;
   const found = [...homeHrefs].some(
     (href) => href === expectedHref || href === expectedHref.replace(/\/$/, ""),
