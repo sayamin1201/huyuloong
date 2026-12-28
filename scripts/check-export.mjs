@@ -16,6 +16,7 @@ const requiredPages = [
   "now/index.html",
   "writing/index.html",
   "fun/index.html",
+  "fun/2048/index.html",
   "fun/memory/index.html",
   "contact/index.html",
 ];

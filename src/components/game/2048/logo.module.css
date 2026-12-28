@@ -1,0 +1,34 @@
+.orbit {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: orbit-spin 36s linear infinite reverse;
+}
+
+.digit {
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-stretch: 72%;
+  letter-spacing: -0.02em;
+}
+
+.smallDigit {
+  fill: var(--ink);
+  font-size: 32px;
+}
+
+.bigDigit {
+  fill: var(--bg);
+  font-size: 62px;
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit {
+    animation: none;
+  }
+}

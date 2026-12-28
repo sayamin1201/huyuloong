@@ -41,7 +41,8 @@
 
 - 文案与个人资料集中在 `src/data/site.ts`，优先改数据而不是把文字散落在 JSX 中；引用多行标题时保留 `titleLines` 的手动分行结构，并在窄屏检查溢出。
 - 顶部导航指向 `/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/` 独立页面，不要改回首页区块锚点；站内链接使用 `next/link`。左上角品牌与一级子页面「返回首页」链接到 `/`，子页面复用 Section 组件并传 `headingLevel="h1"`，首页保持 `h2`；`/fun/` 下的游戏页是列表的子页面，通过 `SubpageShell` 的 `backHref` 返回 `/fun/`，每页仍保持唯一 `h1`。
-- `src/components/` 按职责分目录，不要把组件目录直接平铺在根目录：`game/<game-name>/` 放独立小游戏（每个游戏一个 kebab-case 目录，新增游戏沿用此结构，当前为 `game/memory-match/`）；`layout/` 放跨页面布局与全局外壳（`site-header`、`site-footer`、`subpage-shell`、`page-effects`）；`section/` 放页面内容区块（`about-section`、`now-section`、`writing-section`、`fun-section`、`contact-section`）。组件目录入口统一为 `index.tsx`，专属样式放同目录 `<name>.module.css`；外部通过 `@/components/<category>/<name>` 导入，分类内部可用相对路径。
+- `src/components/` 按职责分目录，不要把组件目录直接平铺在根目录：`game/<game-name>/` 放独立小游戏（每个游戏一个小写目录名，新增游戏沿用此结构，当前为 `game/memory-match/`、`game/2048/`）；`layout/` 放跨页面布局与全局外壳（`site-header`、`site-footer`、`subpage-shell`、`page-effects`）；`section/` 放页面内容区块（`about-section`、`now-section`、`writing-section`、`fun-section`、`contact-section`）。组件目录入口统一为 `index.tsx`，专属样式放同目录 `<name>.module.css`；外部通过 `@/components/<category>/<name>` 导入，分类内部可用相对路径。
+- 「有趣的东西」条目可通过 `siteConfig.fun.items[].logo` 选择右上角自定义 logo，并在 `src/components/game/logos.tsx` 注册对应的 `game/<game-name>/logo.tsx`；字段缺失或未注册时必须回退到原有 `.nowMedia::before` 默认圆环（`data-has-logo` 只在自定义 logo 实际渲染时设置），不要影响 Now 卡片的默认圆环。
 - 颜色、字体、间距、圆角等共享视觉决策必须使用 `src/app/globals.css` 中的设计 token，不在组件里散落重复的魔法色值；插画内部的渐变、透明叠加等局部细节可以留在对应 CSS Module。页面级样式放 CSS Modules。项目已带 Tailwind CSS v4，但不要同时引入另一套 UI 框架或 CSS-in-JS。
 - `STYLE.md` 是风格唯一依据，不要凭个人偏好另起炉灶；需要偏离时先更新文档并说明理由。
 - TypeScript `strict`；不使用 `any` 逃避类型；不通过禁用 ESLint 规则来掩盖问题。组件与类名用清晰语义命名，避免巨型单文件；可复用结构及时抽为组件。
@@ -78,7 +79,7 @@ pnpm verify     # 依次执行 lint、build、check:export
 | 首页视觉与响应式 | `src/app/page.module.css`、`src/app/globals.css` |
 | 字体、颜色、圆角、间距 token | `src/app/globals.css` |
 | 页面标题、描述、Open Graph | `src/app/layout.tsx` |
-| 有趣的东西列表与游戏 | `src/app/fun/page.tsx`、`src/app/fun/memory/page.tsx`、`src/components/section/fun-section/`、`src/components/game/memory-match/` |
+| 有趣的东西列表与游戏 | `src/app/fun/page.tsx`、`src/app/fun/memory/page.tsx`、`src/app/fun/2048/page.tsx`、`src/components/section/fun-section/`、`src/components/game/memory-match/`、`src/components/game/2048/` |
 | 站点图标 | `src/app/icon.svg` |
 | `basePath` / 站点 URL 推导 | `src/config/deployment.ts` |
 | 导出产物自检 | `scripts/check-export.mjs` |
