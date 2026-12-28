@@ -90,12 +90,23 @@
 
 ### 多页面规则
 
-- 首页固定为 `/`；顶部导航的「关于 / 近况 / 文章 / 联系」分别指向独立静态路由 `/about/`、`/now/`、`/writing/`、`/contact/`，不要改回 `#about` 等页内锚点。
+- 首页固定为 `/`；顶部导航的「关于 / 近况 / 文章 / 有趣的东西 / 联系」分别指向独立静态路由 `/about/`、`/now/`、`/writing/`、`/fun/`、`/contact/`，不要改回 `#about` 等页内锚点。区块 eyebrow 编号依次为 01 About、02 Now、03 Writing、04 Fun、05 Contact。
 - 左上角 `YOUR_NAME` 品牌使用 Next.js `Link` 指向 `/`，在任意子页面点击都回到首页。首页首屏的「认识我 / 看看近况」也指向对应独立页面。
 - 所有站内页面链接必须使用 `next/link`（自动处理 `basePath`）；不要用裸 `<a href="/about/">` 硬编码根路径。
-- 子页面使用 `SubpageShell`：固定 Header + 顶部 `← 返回首页` 等宽小链接 + 当前页面内容 + 同一个终端式 Footer。子页面的第一屏主标题使用 `h1`（向 Section 组件传 `headingLevel="h1"`），首页区块保持 `h2`；每页只能有一个 `h1`。
-- 子页面复用首页的 About / Now / Writing / Contact Section 组件与同一套 `page.module.css`，不要复制第二套视觉。
+- 子页面使用 `SubpageShell`：固定 Header + 顶部返回链接 + 当前页面内容 + 同一个终端式 Footer。一级子页面（关于 / 近况 / 文章 / 有趣的东西 / 联系）的返回链接为 `← 返回首页`，指向 `/`；`/fun/` 下的游戏页是列表的子页面，返回链接为 `← 返回有趣的东西`，指向 `/fun/`（通过 `SubpageShell` 的 `backHref` / `backLabel` 传入），并传 `compact` 压缩顶部留白。子页面的第一屏主标题使用 `h1`（向 Section 组件传 `headingLevel="h1"`），首页区块保持 `h2`；每页只能有一个 `h1`。
+- 子页面复用首页的 About / Now / Writing / Contact Section 组件与同一套 `page.module.css`，不要复制第二套视觉；「有趣的东西」复用 `page.module.css` 的段头、eyebrow、`nowGrid` / `nowCard` 卡片视觉与 tone 变量，在 `FunSection` 中渲染为整卡可点的 `next/link`。
 - 顶部导航当前项由 `usePathname()` 判断并设置 `aria-current="page"`；不要恢复基于滚动位置的首页区块高亮。
+
+### 有趣的东西与游戏
+
+- `/fun/` 列表页参照 Now：大标题 `FUN 有趣的东西`（拉丁米色、中文橙色）+ 导语 + 卡片网格；每张卡片沿用近况卡片的媒体区、编号、tone 标签、meta、中文标题、说明和 `//` 代码注释，并在底部加等宽 `开始游戏 →` 行动行，颜色用该卡 tone。整张卡片是一个链接，hover 只在桌面指针设备抬升 4px 并把边框换成 tone 色，键盘聚焦时显示全局 lime 焦点环。首张卡片为 lime tone 的「记忆配对」，指向 `/fun/memory/`；新增条目只需在 `siteConfig.fun.items` 增加数据并注册对应静态路由。
+- `/fun/memory/` 游戏页：采用紧凑段头，不再用高留白单栏段头。`SubpageShell compact` 压缩主区域顶部与返回链接下方留白； eyebrow 下方一行左侧为「MEMORY 配对」大标题（`clamp(2.2rem, 4.2vw, 4.2rem)`，拉丁米色 + 中文橙色），右侧为导语（约 31em 宽、与标题底部对齐），≤760px 导语折到标题下方。主体是一个 `--bg-soft` 底、`--line-strong` 边框、顶部 2px 橙线的终端面板。面板顶栏左侧为 lime 方块状态点与 `MEMORY.EXE` 等宽标签，中间是 `PAIRS / MOVES / TIME` 等宽小标签 + 米色展示数字，右侧是描边「重新开始」按钮。
+- 顶栏下是一条难度设置栏：桌面为单行 `// 难度设置` +「方阵大小」下拉 +「配对种类」下拉 + 右对齐的本局摘要（`本局 12 张 · 6 对 · 3 种`）；≤820px 摘要折到下一行，≤560px 隐藏装饰性的 `// 难度设置` 标签，两个下拉等宽并排、字段标签在上，下拉高度 40px。下拉使用原生 `select` + 自绘 `▾`，直角、`--bg` 底、`--line-strong` 边框、`--ink` 文字；hover 边框变橙，focus 使用全局 lime 焦点环，`color-scheme: dark`。
+- 「方阵大小」预设为（列 × 行）：4×3（12 张，默认）、4×4（16 张）、6×4（24 张）、6×6（36 张）、8×6（48 张）；牌桌桌面最大宽度依次为 720 / 720 / 860 / 860 / 980px。≤700px 改用每个预设的移动列数（默认 4×3 为 3 列，其余为 4 列）；≤560px 牌桌间距收紧到 8px、最大宽度 420px。卡片始终为 4:5 直角按钮：背面是 `--bg-card` + 淡网格 + 橙色像素 `?`，正面用对应 tone 的符号与大号字形、底部等宽中文名；配对成功右上角出现 lime 对勾。翻牌使用 0.5s 3D 翻转，`prefers-reduced-motion` 下取消过渡直接显示结果。
+- 「配对种类」可选 1–20 种，实际上限为 `min(20, 总对数)`，选项随方阵大小联动；缩小方阵导致当前种类数超出上限时自动钳制到上限。20 种由 6 个符号（✦ 星光、◆ 菱形、▲ 三角、● 圆点、✚ 十字、■ 方块）与 5 个 tone（orange 橙、teal 青、pink 粉、amber 琥珀、lime 青柠）轮转组合，前六种保持原有符号与色序；卡片名同时写出颜色与形状（如 `橙星光`、`琥珀圆点`），不能只靠颜色区分种类。
+- 配对规则：每种可以有多对，同种卡片数量必为偶数，总对数按种类尽量均分。连续翻开两张同种卡片（形状、颜色都相同）即配对成功，不要求是固定的某一对副本；不同种的两张牌停留约 0.9s 后自动翻回。默认 4×3 方阵配 3 种，每种 2 对（4 张）。切换方阵或种类会立即开始新的一局；「重新开始」「再来一局」沿用当前难度。
+- 面板底部是等宽提示行，通关后替换为结果（`全部配对完成！` + 步数 / 用时）与橙色实心「再来一局 →」按钮。下方 `// HOW TO PLAY / 玩法` 区域用橙色等宽序号列出规则。
+- 游戏状态只在浏览器内计算，不访问服务器、不调用第三方接口，也不写入 `localStorage`；刷新页面即重新开始。
 
 ### Hero 档案卡
 
@@ -150,22 +161,23 @@
 | ≤1150px | Header 收起桌面导航与 GitHub 按钮，显示菜单按钮与移动菜单 |
 | ≤1000px | Hero 变为单栏；About、Contact 变为单栏；卡片居中 |
 | ≤900px | Writing 空状态的「待」字换到主内容下方，保持两列索引布局 |
-| ≤820px | Now 卡片变为单列；媒体区比例改为 16:7 |
-| ≤760px | Header 高 68px；Hero 标题放大到约 31vw；字号与间距进入移动版节奏 |
-| ≤560px | 首屏按钮通栏；联系网格变单列；Now 媒体区改为 16:8 |
+| ≤820px | Now 卡片变为单列；媒体区比例改为 16:7；游戏设置的本局摘要折到下一行 |
+| ≤760px | Header 高 68px；Hero 标题放大到约 31vw；字号与间距进入移动版节奏；游戏玩法区改为单列；游戏页导语折到标题下方 |
+| ≤700px | 记忆配对牌桌改用预设的移动列数（默认 4×3 为 3 列，其余为 4 列） |
+| ≤560px | 首屏按钮通栏；联系网格变单列；Now 媒体区改为 16:8；记忆配对设置区两个下拉并排、标签在上；工具栏换行、统计标签只留中文；牌桌间距收紧到 8px |
 | ≤380px | 事实网格变单列；进一步收紧极小屏标题与徽章字号 |
 
-每次视觉改动至少验证 320、390、768、1024、1440px：无横向溢出、无遮挡、无截断、无失效锚点或站内链接。移动端菜单需支持点击展开、Esc 关闭、点击链接关闭并锁定背景滚动；顶部四个导航项都应到达独立页面并能通过左上角品牌返回首页。
+每次视觉改动至少验证 320、390、768、1024、1440px：无横向溢出、无遮挡、无截断、无失效锚点或站内链接。移动端菜单需支持点击展开、Esc 关闭、点击链接关闭并锁定背景滚动；顶部五个导航项都应到达独立页面并能通过左上角品牌返回首页。
 
 ## 8. 实现入口与禁止事项
 
 - 设计 token 与全局样式：`src/app/globals.css`
 - 首页布局与样式：`src/app/page.tsx`、`src/app/page.module.css`
 - 独立页面路由：`src/app/about/page.tsx`、`src/app/now/page.tsx`、`src/app/writing/page.tsx`、`src/app/contact/page.tsx`
-- 复用内容区块：`src/components/about-section/index.tsx`、`now-section/index.tsx`、`writing-section/index.tsx`、`contact-section/index.tsx`
-- 子页面外壳 / 页脚：`src/components/subpage-shell/index.tsx`、`src/components/subpage-shell/subpage-shell.module.css`、`src/components/site-footer/index.tsx`
-- 导航 / 移动菜单 / 当前页面高亮：`src/components/site-header/index.tsx`、`src/components/site-header/site-header.module.css`
-- 滚动显现：`src/components/page-effects/index.tsx`
+- 复用内容区块（`src/components/section/`）：`about-section/index.tsx`、`now-section/index.tsx`、`writing-section/index.tsx`、`contact-section/index.tsx`
+- 有趣的东西列表：`src/app/fun/page.tsx`、`src/components/section/fun-section/index.tsx`
+- 首个游戏（记忆配对）：`src/app/fun/memory/page.tsx`、`src/components/game/memory-match/index.tsx`、`memory-match.module.css`；后续游戏按 `src/components/game/<game-name>/` 归类
+- 布局外壳（`src/components/layout/`）：子页面外壳 `subpage-shell/index.tsx`、`subpage-shell.module.css`；页脚 `site-footer/index.tsx`；导航 `site-header/index.tsx`、`site-header.module.css`；滚动显现 `page-effects/index.tsx`
 - 字体：`src/app/fonts.ts`、`src/app/fonts/*.woff2`
 - 可见文案：`src/data/site.ts`
 - 站点图标：`src/app/icon.svg`

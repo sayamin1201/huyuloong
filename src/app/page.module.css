@@ -870,6 +870,46 @@
   }
 }
 
+/* ============ FUN ============ */
+
+.funSection {
+  padding-top: 0;
+  padding-bottom: clamp(50px, 7vw, 110px);
+}
+
+.funCard {
+  color: inherit;
+}
+
+.funCard:focus-visible {
+  border-color: var(--tone);
+}
+
+.funCardAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  margin-top: 18px;
+  color: var(--tone);
+  font-family: var(--font-mono);
+  font-size: clamp(0.72rem, 0.86vw, 0.86rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+}
+
+.funCardArrow {
+  display: inline-block;
+  transition: transform 0.25s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .funCard:hover .funCardArrow {
+    transform: translateX(4px);
+  }
+}
+
 /* ============ WRITING ============ */
 
 .writingSection {
@@ -1347,6 +1387,7 @@
   .btnArrow,
   .tickerTrack,
   .nowCard,
+  .funCardArrow,
   .contactItem,
   .contactValue,
   .footerTopLink {

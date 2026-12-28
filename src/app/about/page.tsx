@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import AboutSection from "@/components/about-section";
-import SubpageShell from "@/components/subpage-shell";
+import AboutSection from "@/components/section/about-section";
+import SubpageShell from "@/components/layout/subpage-shell";
 import { siteConfig } from "@/data/site";
 
 export const metadata: Metadata = {

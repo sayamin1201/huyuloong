@@ -28,12 +28,21 @@
   padding-bottom: clamp(80px, 10vw, 150px);
 }
 
+.mainCompact {
+  padding-top: calc(var(--header-h) + clamp(14px, 2vw, 26px));
+  padding-bottom: clamp(56px, 7vw, 104px);
+}
+
 .topbar {
   width: 100%;
   max-width: var(--container);
   margin-inline: auto;
   margin-bottom: clamp(22px, 3vw, 40px);
   padding-inline: var(--gutter);
+}
+
+.mainCompact .topbar {
+  margin-bottom: clamp(10px, 1.4vw, 18px);
 }
 
 .backLink {

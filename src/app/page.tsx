@@ -1,13 +1,13 @@
 import { Fragment } from "react";
 import type { CSSProperties } from "react";
 import Link from "next/link";
-import AboutSection from "@/components/about-section";
-import ContactSection from "@/components/contact-section";
-import NowSection from "@/components/now-section";
-import PageEffects from "@/components/page-effects";
-import SiteFooter from "@/components/site-footer";
-import SiteHeader from "@/components/site-header";
-import WritingSection from "@/components/writing-section";
+import AboutSection from "@/components/section/about-section";
+import ContactSection from "@/components/section/contact-section";
+import NowSection from "@/components/section/now-section";
+import PageEffects from "@/components/layout/page-effects";
+import SiteFooter from "@/components/layout/site-footer";
+import SiteHeader from "@/components/layout/site-header";
+import WritingSection from "@/components/section/writing-section";
 import { siteConfig } from "@/data/site";
 import styles from "./page.module.css";
 

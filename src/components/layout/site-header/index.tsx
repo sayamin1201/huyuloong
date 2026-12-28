@@ -12,6 +12,14 @@ function normalizePath(value: string) {
   return value === "/" ? value : value.replace(/\/+$/, "") || "/";
 }
 
+function isActiveNavPath(currentPath: string, targetPath: string) {
+  return (
+    currentPath === targetPath ||
+    currentPath.endsWith(targetPath) ||
+    currentPath.includes(`${targetPath}/`)
+  );
+}
+
 function GitHubIcon() {
   return (
     <svg
@@ -72,8 +80,7 @@ export default function SiteHeader() {
         <nav className={styles.desktopNav} aria-label="主导航">
           {siteConfig.nav.map((item) => {
             const targetPath = normalizePath(item.href);
-            const isActive =
-              currentPath === targetPath || currentPath.endsWith(targetPath);
+            const isActive = isActiveNavPath(currentPath, targetPath);
 
             return (
               <Link
@@ -120,9 +127,8 @@ export default function SiteHeader() {
       >
         <nav className={styles.mobileNav} aria-label="移动端导航">
           {siteConfig.nav.map((item, index) => {
-            const targetPath = normalizePath(item.href);
-            const isActive =
-              currentPath === targetPath || currentPath.endsWith(targetPath);
+                const targetPath = normalizePath(item.href);
+                const isActive = isActiveNavPath(currentPath, targetPath);
 
             return (
               <Link
