@@ -1,0 +1,928 @@
+.gameSection {
+  padding-bottom: clamp(32px, 4.6vw, 72px);
+}
+
+.gameHeader {
+  margin-bottom: clamp(20px, 2.6vw, 34px);
+}
+
+.gameHeader .gameEyebrow {
+  margin-bottom: 10px;
+}
+
+.gameHeadRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px clamp(24px, 4vw, 64px);
+}
+
+.gameHeader .gameTitle {
+  font-size: clamp(2.2rem, 4.2vw, 4.2rem);
+  line-height: 1;
+}
+
+.gameHeader .gameLead {
+  max-width: 33em;
+  margin-top: 0;
+  padding-bottom: 0.28rem;
+  font-size: clamp(0.92rem, 1vw, 1.02rem);
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+.arena {
+  position: relative;
+  border: 1px solid var(--line-strong);
+  border-top: 2px solid var(--orange);
+  background: var(--bg-soft);
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px clamp(16px, 2vw, 28px);
+  padding: clamp(12px, 1.6vw, 20px) clamp(14px, 2.2vw, 28px);
+  border-bottom: 1px solid var(--line);
+}
+
+.terminal {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: var(--lime);
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 0.82vw, 0.8rem);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.terminalDot {
+  flex: none;
+  width: 8px;
+  height: 8px;
+  background: var(--lime);
+  animation: terminalBlink 2.6s steps(2, start) infinite;
+}
+
+@keyframes terminalBlink {
+  0%,
+  72% {
+    opacity: 1;
+  }
+
+  73%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px clamp(16px, 2.2vw, 30px);
+}
+
+.stat {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  white-space: nowrap;
+}
+
+.stat dt {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.72vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.6;
+}
+
+.stat dd {
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: clamp(1.2rem, 1.7vw, 1.55rem);
+  font-stretch: 72%;
+  font-variant-numeric: tabular-nums;
+  font-weight: 900;
+  letter-spacing: -0.01em;
+  line-height: 1;
+}
+
+.statTotal {
+  margin-left: 2px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.62em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+
+.restart {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  min-height: 42px;
+  padding: 0 16px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.settings {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px clamp(12px, 1.6vw, 22px);
+  padding: 12px clamp(14px, 2.2vw, 28px) 13px;
+  border-bottom: 1px solid var(--line);
+}
+
+.settingsLabel {
+  flex: none;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.74vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.6;
+  white-space: nowrap;
+}
+
+.field {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  white-space: nowrap;
+}
+
+.fieldLabel {
+  color: var(--ink-soft);
+  font-size: clamp(0.74rem, 0.86vw, 0.84rem);
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  line-height: 1.5;
+}
+
+.selectWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.select {
+  height: 38px;
+  min-width: 112px;
+  padding: 0 32px 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: var(--bg);
+  color: var(--ink);
+  color-scheme: dark;
+  font-family: var(--font-sans);
+  font-size: clamp(0.76rem, 0.86vw, 0.84rem);
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  line-height: 1.4;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    border-color 0.2s ease,
+    background-color 0.2s ease;
+}
+
+.selectArrow {
+  position: absolute;
+  top: 50%;
+  right: 11px;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  line-height: 1;
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.settingsSummary {
+  flex: 1 1 auto;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.62rem, 0.74vw, 0.72rem);
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.boardWrap {
+  display: flex;
+  justify-content: center;
+  padding: clamp(18px, 3vw, 38px) clamp(10px, 2.4vw, 32px);
+}
+
+.boardFrame {
+  position: relative;
+  width: 100%;
+  max-width: var(--board-max, 560px);
+}
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 5), minmax(0, 1fr));
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  outline-offset: 4px;
+  background: var(--bg-card);
+}
+
+.board:focus {
+  outline: none;
+}
+
+.board:focus-visible {
+  outline: 2px solid var(--lime);
+  outline-offset: 4px;
+}
+
+.cell {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  border-radius: 0;
+  background-color: var(--bg-card);
+  color: inherit;
+  font: inherit;
+  box-shadow: inset 0 0 0 1px var(--line);
+  cursor: default;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition:
+    background-color 0.16s ease,
+    box-shadow 0.16s ease;
+}
+
+button.cell {
+  cursor: pointer;
+}
+
+button.cell:disabled {
+  cursor: default;
+}
+
+button.cell:focus-visible {
+  z-index: 3;
+  outline: 2px solid var(--lime);
+  outline-offset: -3px;
+}
+
+.cellFlowing {
+  background-color: var(--bg-soft);
+}
+
+.cellTerminal {
+  cursor: default;
+}
+
+.cellSource {
+  background-color: var(--bg-soft);
+  box-shadow: inset 0 0 0 2px var(--orange);
+}
+
+.cellSink {
+  background-color: var(--bg-soft);
+  box-shadow: inset 0 0 0 2px var(--lime);
+}
+
+.pipeRotator,
+.endpointIcon {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.pipeRotator {
+  transform: rotate(var(--rotation, 0deg));
+  transition: transform 0.18s cubic-bezier(0.2, 0.8, 0.2, 1);
+  will-change: transform;
+}
+
+.pipeSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.pipeOutline {
+  fill: none;
+  stroke: var(--bg);
+  stroke-width: 23;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+}
+
+.pipeBody {
+  fill: none;
+  stroke: var(--muted);
+  stroke-width: 12;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  transition: stroke 0.18s ease;
+}
+
+.pipeGloss {
+  fill: none;
+  stroke: var(--ink-soft);
+  stroke-opacity: 0.3;
+  stroke-width: 2;
+  stroke-linecap: butt;
+  stroke-linejoin: miter;
+  transition:
+    stroke 0.18s ease,
+    stroke-opacity 0.18s ease;
+}
+
+.cellFlowing .pipeBody {
+  stroke: var(--teal);
+}
+
+.cellFlowing .pipeGloss {
+  stroke: var(--ink);
+  stroke-opacity: 0.7;
+}
+
+.cellFlowing .pipeSvg {
+  filter: drop-shadow(0 0 5px rgba(35, 227, 208, 0.26));
+}
+
+.sourceHub {
+  fill: var(--orange);
+}
+
+.sinkHub {
+  fill: var(--bg);
+  stroke: var(--lime);
+  stroke-width: 2.5;
+}
+
+.cellFlowing .sinkHub {
+  fill: var(--lime);
+  stroke: var(--lime);
+}
+
+.hubInset {
+  fill: none;
+  stroke: var(--bg);
+  stroke-opacity: 0.22;
+  stroke-width: 1.5;
+  pointer-events: none;
+}
+
+.sourceMark,
+.sinkMark {
+  font-family: var(--font-sans);
+  font-size: 25px;
+  font-weight: 900;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sourceMark {
+  fill: var(--bg);
+}
+
+.sinkMark {
+  fill: var(--lime);
+}
+
+.cellFlowing .sinkMark {
+  fill: var(--bg);
+}
+
+.overlay {
+  position: absolute;
+  z-index: 8;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: clamp(18px, 3vw, 32px);
+  overflow-y: auto;
+  border: 1px solid var(--line-strong);
+  background: rgba(12, 12, 15, 0.93);
+  text-align: center;
+  animation: overlayFade 0.22s ease-out;
+}
+
+@keyframes overlayFade {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.overlayTag {
+  color: var(--teal);
+  font-family: var(--font-mono);
+  font-size: clamp(0.6rem, 0.76vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.6;
+}
+
+.overlayTitle {
+  color: var(--lime);
+  font-family: var(--font-sans);
+  font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+  font-weight: 900;
+  letter-spacing: -0.03em;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.overlayText {
+  max-width: 24em;
+  color: var(--ink-soft);
+  font-size: clamp(0.9rem, 1.02vw, 1rem);
+  letter-spacing: 0.01em;
+  line-height: 1.8;
+  text-wrap: pretty;
+}
+
+.overlayStats {
+  color: var(--ink);
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 0.84vw, 0.8rem);
+  letter-spacing: 0.02em;
+  line-height: 1.8;
+}
+
+.overlayActions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.primaryButton,
+.secondaryButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0 22px;
+  font-family: var(--font-sans);
+  font-size: 0.93rem;
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.primaryButton {
+  border: 1px solid var(--orange);
+  background: var(--orange);
+  color: var(--bg);
+}
+
+.secondaryButton {
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--ink-soft);
+}
+
+.arenaFooter {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: clamp(72px, 8vw, 94px);
+  padding: clamp(14px, 1.8vw, 20px) clamp(14px, 2.4vw, 30px);
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.hint {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 0.84vw, 0.8rem);
+  letter-spacing: 0.02em;
+  line-height: 1.9;
+  overflow-wrap: anywhere;
+}
+
+.hint > span {
+  margin-right: 0.35em;
+  color: var(--orange);
+}
+
+.success {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 18px;
+}
+
+.successText {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 10px;
+  color: var(--lime);
+  font-family: var(--font-sans);
+  font-size: clamp(0.95rem, 1.1vw, 1.08rem);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1.6;
+}
+
+.successMark {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  background: var(--lime);
+  color: var(--bg);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.successMeta {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.65rem, 0.78vw, 0.72rem);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.again {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid var(--orange);
+  background: var(--orange);
+  color: var(--bg);
+  font-family: var(--font-sans);
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+  white-space: nowrap;
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.againArrow {
+  display: inline-block;
+  font-family: var(--font-mono);
+  transition: transform 0.2s ease;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.guide {
+  display: grid;
+  grid-template-columns: minmax(150px, 0.55fr) minmax(0, 1.45fr);
+  gap: clamp(18px, 3vw, 52px);
+  margin-top: clamp(26px, 3.4vw, 44px);
+  padding-top: clamp(20px, 2.4vw, 32px);
+  border-top: 1px solid var(--line);
+}
+
+.guideLabel {
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: clamp(0.66rem, 0.8vw, 0.78rem);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1.85;
+}
+
+.rules {
+  display: grid;
+  gap: 10px;
+}
+
+.rules li {
+  display: flex;
+  align-items: flex-start;
+  gap: 16px;
+  color: var(--ink-soft);
+  font-size: clamp(0.92rem, 1.02vw, 1.02rem);
+  letter-spacing: 0.015em;
+  line-height: 1.85;
+  text-wrap: pretty;
+}
+
+.ruleIndex {
+  flex: none;
+  padding-top: 0.34em;
+  color: var(--orange);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.4;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.cell:not(:disabled):hover {
+    z-index: 2;
+    background-color: var(--bg-soft);
+    box-shadow: inset 0 0 0 1px var(--teal);
+  }
+
+  button.cell:not(:disabled):not(.cellFlowing):hover .pipeBody {
+    stroke: var(--ink);
+  }
+
+  .select:hover {
+    border-color: var(--orange);
+  }
+
+  .restart:hover {
+    border-color: var(--orange);
+    background: var(--bg-card);
+    color: var(--orange);
+  }
+
+  .primaryButton:hover {
+    border-color: var(--orange-soft);
+    background: var(--orange-soft);
+  }
+
+  .secondaryButton:hover {
+    border-color: var(--orange);
+    background: var(--bg-card);
+    color: var(--orange);
+  }
+
+  .again:hover {
+    border-color: var(--orange-soft);
+    background: var(--orange-soft);
+  }
+
+  .again:hover .againArrow {
+    transform: translateX(3px);
+  }
+}
+
+@media (max-width: 820px) {
+  .settingsSummary {
+    flex-basis: 100%;
+    text-align: left;
+    white-space: normal;
+  }
+}
+
+@media (max-width: 760px) {
+  .guide {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+}
+
+@media (max-width: 560px) {
+  .toolbar {
+    gap: 12px 14px;
+  }
+
+  .terminal {
+    flex: 1 1 100%;
+    margin-right: 0;
+  }
+
+  .stats {
+    flex: 1 1 auto;
+    gap: 8px 16px;
+  }
+
+  .stat {
+    gap: 7px;
+  }
+
+  .statEn {
+    display: none;
+  }
+
+  .stat dt {
+    font-size: 0.63rem;
+    letter-spacing: 0.03em;
+  }
+
+  .stat dd {
+    font-size: 1.12rem;
+  }
+
+  .restart {
+    margin-left: auto;
+    min-height: 38px;
+    padding: 0 12px;
+    font-size: 0.68rem;
+  }
+
+  .settings {
+    gap: 10px;
+    padding: 12px 14px 13px;
+  }
+
+  .settingsLabel {
+    display: none;
+  }
+
+  .field {
+    flex: 1 1 100%;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .fieldLabel {
+    font-size: 0.76rem;
+  }
+
+  .selectWrap {
+    width: 100%;
+  }
+
+  .select {
+    width: 100%;
+    height: 40px;
+    min-width: 0;
+    padding-right: 26px;
+    padding-left: 10px;
+  }
+
+  .selectArrow {
+    right: 9px;
+  }
+
+  .settingsSummary {
+    flex-basis: 100%;
+    white-space: normal;
+  }
+
+  .boardWrap {
+    padding: 16px 10px 18px;
+  }
+
+  .overlay {
+    gap: 6px;
+    padding: 14px;
+  }
+
+  .overlayTag {
+    font-size: 0.58rem;
+  }
+
+  .overlayTitle {
+    font-size: clamp(1.25rem, 5.2vw, 1.65rem);
+  }
+
+  .overlayText {
+    font-size: 0.82rem;
+    line-height: 1.65;
+  }
+
+  .overlayStats {
+    font-size: 0.66rem;
+    line-height: 1.7;
+  }
+
+  .overlayActions {
+    gap: 8px;
+    margin-top: 4px;
+  }
+
+  .primaryButton,
+  .secondaryButton {
+    min-height: 40px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+  }
+
+  .arenaFooter {
+    min-height: 78px;
+    padding-inline: 12px;
+  }
+
+  .success {
+    gap: 8px 12px;
+  }
+
+  .successText {
+    font-size: 0.9rem;
+  }
+
+  .again {
+    min-height: 38px;
+    padding: 0 14px;
+    font-size: 0.8rem;
+  }
+
+  .guideLabel {
+    letter-spacing: 0.07em;
+  }
+}
+
+@media (max-width: 380px) {
+  .toolbar {
+    padding-inline: 12px;
+  }
+
+  .boardWrap {
+    padding: 14px 8px 16px;
+  }
+
+  .overlayText {
+    font-size: 0.78rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .terminalDot {
+    animation: none;
+  }
+
+  .pipeRotator,
+  .pipeBody,
+  .pipeGloss,
+  .select,
+  .restart,
+  .primaryButton,
+  .secondaryButton,
+  .again,
+  .againArrow {
+    transition: none;
+  }
+
+  .overlay {
+    animation: none;
+  }
+
+  .again:hover .againArrow {
+    transform: none;
+  }
+}

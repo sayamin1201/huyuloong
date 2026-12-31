@@ -1,0 +1,29 @@
+.orbit {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: orbit-spin 38s linear infinite;
+}
+
+.flowTrace {
+  stroke-dasharray: 4 12;
+  animation: flow-trace 1.9s linear infinite;
+}
+
+@keyframes orbit-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes flow-trace {
+  to {
+    stroke-dashoffset: -32;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orbit,
+  .flowTrace {
+    animation: none;
+  }
+}
