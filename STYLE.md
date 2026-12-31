@@ -99,10 +99,11 @@
 
 ### 有趣的东西与游戏
 
-- `/fun/` 列表页参照 Now：大标题 `FUN 有趣的东西`（拉丁米色、中文橙色）+ 导语 + 卡片网格；每张卡片沿用近况卡片的媒体区、编号、tone 标签、meta、中文标题、说明和 `//` 代码注释，并在底部加等宽 `开始游戏 →` 行动行，颜色用该卡 tone。整张卡片是一个链接，hover 只在桌面指针设备抬升 4px 并把边框换成 tone 色，键盘聚焦时显示全局 lime 焦点环。首张卡片为 lime tone 的「记忆配对」，指向 `/fun/memory/`；第二张为 amber tone 的「2048」，编号 `02`、meta `2048 · NUMBER PUZZLE`，指向 `/fun/2048/`；新增条目只需在 `siteConfig.fun.items` 增加数据并注册对应静态路由。
-- 媒体区右上角是可自定义的游戏 logo 插槽：`siteConfig.fun.items[].logo` 填 `src/components/game/logos.tsx` 注册表的 key，命中时在右上角渲染对应组件（宽 `clamp(100px, 42%, 196px)`，距上 / 右约 6–18px），媒体区同时带 `data-has-logo="true"` 以隐藏 `.nowMedia::before` 的默认圆环；字段缺失或 key 未注册时不渲染 logo，回退为原来的 `--tone` 描边圆环 + 外圈柔光。默认 Now 卡片不受影响；媒体区整体仍为 `aria-hidden`，卡片链接名称保持「标题：开始游戏」（如 `记忆配对：开始游戏`、`2048：开始游戏`）。
+- `/fun/` 列表页参照 Now：大标题 `FUN 有趣的东西`（拉丁米色、中文橙色）+ 导语 + 卡片网格；每张卡片沿用近况卡片的媒体区、编号、tone 标签、meta、中文标题、说明和 `//` 代码注释，并在底部加等宽 `开始游戏 →` 行动行，颜色用该卡 tone。整张卡片是一个链接，hover 只在桌面指针设备抬升 4px 并把边框换成 tone 色，键盘聚焦时显示全局 lime 焦点环。首张卡片为 lime tone 的「记忆配对」，指向 `/fun/memory/`；第二张为 amber tone 的「2048」，编号 `02`、meta `2048 · NUMBER PUZZLE`，指向 `/fun/2048/`；第三张为 teal tone 的「管道连接」，编号 `03`、meta `PIPE PUZZLE · PLAYABLE`，指向 `/fun/pipes/`。新增条目只需在 `siteConfig.fun.items` 增加数据并注册对应静态路由。
+- 媒体区右上角是可自定义的游戏 logo 插槽：`siteConfig.fun.items[].logo` 填 `src/components/game/logos.tsx` 注册表的 key，命中时在右上角渲染对应组件（宽 `clamp(100px, 42%, 196px)`，距上 / 右约 6–18px），媒体区同时带 `data-has-logo="true"` 以隐藏 `.nowMedia::before` 的默认圆环；字段缺失或 key 未注册时不渲染 logo，回退为原来的 `--tone` 描边圆环 + 外圈柔光。默认 Now 卡片不受影响；媒体区整体仍为 `aria-hidden`，卡片链接名称保持「标题：开始游戏」（如 `记忆配对：开始游戏`、`2048：开始游戏`、`管道连接：开始游戏`）。
 - 「记忆配对」logo v1「对星 / MATCHED PAIR」：在 240×240 viewBox 内绘制两枚同款 lime 星芒卡片（`--bg-soft` 卡面、lime 硬边框、橙色小角标、向内轻倾 ±11°），底部由 lime 方框对勾徽章扣合成一对；外圈是一条 lime 细圆环、虚线记忆轨道（32s 匀速旋转，`prefers-reduced-motion` 下停止）以及四角橙 / 粉 / 青 / 琥珀小方块。所有颜色来自 `globals.css` token，使用内联 SVG，不引入位图或外部字体。后续游戏 logo 放 `src/components/game/<game-name>/logo.tsx`（可选 `logo.module.css`）并注册到 `game/logos.tsx`。
 - 「2048」logo v1「二生四 / DOUBLE UP」：240×240 viewBox 内，两枚同款 2 方块（`--bg-soft` 卡面、amber 硬边框、橙色小角标、±6° 轻倾）夹着一个橙色 `+`，向下的小箭头指向一块明亮的 amber 4 方块；外圈沿用细环、虚点轨道（36s 反向旋转，`prefers-reduced-motion` 下停止）与橙 / 粉 / 青 / lime 四角色块。与「对星」保持同系列构图，但以暖色和数字合并语义区分。
+- 「管道连接」logo v1「一管通 / FLOW」：橙色起点方块内放深色播放三角，粗 teal 折管向右、向下再向右，中轴有流动虚线（`stroke-dashoffset` 1.9s 线性循环），接入带深色对勾的 lime 终点方块；管线以 `--bg` 粗描边 + teal 内管构成。外圈为 teal 细环、38s 旋转虚点轨道与橙 / 粉 / lime / 琥珀四角色块；流动虚线与轨道都在 `prefers-reduced-motion` 下停止。
 - `/fun/memory/` 游戏页：采用紧凑段头，不再用高留白单栏段头。`SubpageShell compact` 压缩主区域顶部与返回链接下方留白； eyebrow 下方一行左侧为「MEMORY 配对」大标题（`clamp(2.2rem, 4.2vw, 4.2rem)`，拉丁米色 + 中文橙色），右侧为导语（约 31em 宽、与标题底部对齐），≤760px 导语折到标题下方。主体是一个 `--bg-soft` 底、`--line-strong` 边框、顶部 2px 橙线的终端面板。面板顶栏左侧为 lime 方块状态点与 `MEMORY.EXE` 等宽标签，中间是 `PAIRS / MOVES / TIME` 等宽小标签 + 米色展示数字，右侧是描边「重新开始」按钮。
 - 顶栏下是一条难度设置栏：桌面为单行 `// 难度设置` +「方阵大小」下拉 +「配对种类」下拉 + 右对齐的本局摘要（`本局 12 张 · 6 对 · 3 种`）；≤820px 摘要折到下一行，≤560px 隐藏装饰性的 `// 难度设置` 标签，两个下拉等宽并排、字段标签在上，下拉高度 40px。下拉使用原生 `select` + 自绘 `▾`，直角、`--bg` 底、`--line-strong` 边框、`--ink` 文字；hover 边框变橙，focus 使用全局 lime 焦点环，`color-scheme: dark`。
 - 「方阵大小」预设为（列 × 行）：4×3（12 张，默认）、4×4（16 张）、6×4（24 张）、6×6（36 张）、8×6（48 张）；牌桌桌面最大宽度依次为 720 / 720 / 860 / 860 / 980px。≤700px 改用每个预设的移动列数（默认 4×3 为 3 列，其余为 4 列）；≤560px 牌桌间距收紧到 8px、最大宽度 420px。卡片始终为 4:5 直角按钮：背面是 `--bg-card` + 淡网格 + 橙色像素 `?`，正面用对应 tone 的符号与大号字形、底部等宽中文名；配对成功右上角出现 lime 对勾。翻牌使用 0.5s 3D 翻转，`prefers-reduced-motion` 下取消过渡直接显示结果。
@@ -117,6 +118,13 @@
 - 2048 的「最高分」持久化在 `localStorage` 的 `huyuloong:2048:best`，只保存这个非敏感数值，不保存对局、不发起请求、不做统计追踪；当前对局只在内存中，刷新即重新开始。存储不可用时退化为仅内存最高分。布局与组件见 `siteConfig.game2048`、`src/components/game/2048/logic.ts` 与同目录组件。
 - 2048 达成目标（首次合成 2048）时在棋盘上覆盖深色弹层，标签 `// TARGET_2048.ACHIEVED`、lime 标题「2048 达成！」、继续挑战与再来一局两个按钮；`hasWon` 后点「继续挑战」置 `keepPlaying`，同一局不再重复弹窗。棋盘已满且横竖均无相邻同值时显示「没有可移动的方块了」弹层与「再来一局」；弹层出现时方向键与滑动暂停生效，自动把焦点移到主按钮，按钮操作后焦点回到棋盘。弹层为 `role="dialog" aria-modal="true"`，标题用 `aria-labelledby` 关联。
 - 2048 可访问性：棋盘 `role="group"`、`tabIndex=0`、`aria-label` 含当前最大方块，`aria-describedby` 指向底部提示；装饰性的空位与方块层整体 `aria-hidden`；每次有效移动通过独立 `role="status" aria-live="polite"` 区域播报方向、合并值、当前分数与胜负结果；数字仅用颜色区分等级，不依赖颜色表达可操作性。引导区为 `// HOW TO PLAY / 玩法` 的五条规则，说明最高分仅存本机。
+- `/fun/pipes/` 游戏页：紧凑段头，标题「PIPES 通水」（eyebrow `FUN / 03 — PIPE PUZZLE`）、右侧导语；沿用 `--bg-soft` 终端面板与顶边 2px 橙线。顶栏左侧 `FLOW.EXE` 终端标签（lime 状态点），中间两组统计 `TURNS / 旋转`、`FLOW / 通水`（显示「已通水格数 / 总格数」），右侧描边「新的一局」按钮。设置栏为 `// 难度设置` +「难度」原生 select（轻松 / 标准 / 挑战）+ 右对齐摘要（如 `5×5 方阵 · 25 格 · 中等通路`）；≤820px 摘要折行，≤560px 标签隐藏、下拉占满整行、摘要换行。
+- 管道牌桌是按难度取 4×4 / 5×5 / 6×6 的连续方形网格（最大宽 480 / 560 / 640px），无格间隙，每格为 `--bg-card` 底 + 1px `--line` 内描边，宽高始终保持 1:1。管道用 100×100 SVG 画成正交硬边粗管：`--bg` 23 单位外轮廓 + 12 单位管身 + 2 单位高光；未通水管身 `--muted`，hover 变 `--ink` 并显示 teal 内框；被水到达的格子底色变 `--bg-soft`，管身切换 `--teal`，并带轻微 teal 光晕。直角拐弯、三通分叉都是硬边；不画圆角或水滴写实图。**防双重旋转**：管道 SVG 只画未旋转的基准端口（`getBasePorts(shape)`），由外层 `.pipeRotator` 统一应用 `rotation × 90deg` 的 CSS transform；`getPorts()` 只用于通水逻辑和端点管道，绝不能再把旋转后的端口画进 SVG 后再旋转容器，否则每次点击视觉上会变成 180°。
+- 起点/终点是固定不旋转的格子：起点占 `cellSource`，橙色 2px 内边框 + 橙色方块内深色「起」字；终点占 `cellSink`，lime 2px 内边框 + 未通水时为深底 lime 描边「终」字、通水后填满 lime 底并切换深色字。两者端口由生成器决定、只连向通路；源/终是装饰性 `role="img"` 非交互元素，不进入 Tab 顺序。底部提示 `// 点击或 Enter 旋转 · 接上起点与终点`，通水通关并收起弹层后换为 lime 对勾 +「水路已接通」+ 旋转次数/通水格数 + 橙色「再来一局 →」按钮。
+- 管道逻辑（`src/components/game/pipes/logic.ts` 纯函数）：四种形态基础端口为直管左右、弯管上右、三通上左右、四通全向，顺时针每 90° 旋转一次（`rotation` 累加，`getPorts()` 取模，以让 CSS 旋转持续同向）；起终点各自固定一个端口。`computeFlow()` 从起点 BFS，当前格端口方向与邻格相对端口同时存在才连通，返回 `flowedIds`、`count` 与 `reachedSink`；`rotatePipe()` 只旋转 `kind === "pipe"` 格子并保持不可变，起终点点击无效。水只往接口匹配的连通分支扩散，进入死路不影响；只要终点被水到达即通关，其它管道可忽略。
+- 管道棋盘生成（`createPuzzle(difficulty, random)`）：用带种子的随机源；在网格边界选中起点，做带步数预算的随机自避 DFS，寻找长度在 `minPath..maxPath` 且落在另一边界格的路径，终点即路径末端；路径内部格按前后方向放直管或弯管（保证可解），其余格放干扰管道并用配额保证每局至少出现一次直管、弯管、三通、四通。所有可旋转管道初始随机 0–3 次旋转，若偶发初始已连通则重试，所以每局开局必未通关但一定可解。三档参数：轻松 4×4、路径 4–6 格、至少 1 三通 + 1 四通、最大宽 480px；标准（默认）5×5、路径 7–11 格、至少 2 三通 + 1 四通、最大宽 560px；挑战 6×6、路径 12–18 格、至少 2 三通 + 2 四通、最大宽 640px。固定初始种子 `INITIAL_SEED = 0x41` 用于 SSR/首个客户端渲染一致（开局 2/25 通水），「新的一局」与切换难度才调用 `Math.random`。
+- 管道交互与进度：每次点击（或聚焦后 Enter / 空格）顺时针转 90°，`旋转` 计数加 1、同步重算通水；只有有效到终点的连通才结束，未连通时通过 `role="status"` 播报第几行第几列、形态与当前通水格数；起点/终点不可点击。当前局不写入 `localStorage`、无计时与后台请求；「新的一局」重置步数与棋盘并把焦点还给棋盘，切换难度会立即生成新棋盘并清零；通关时定格棋盘、禁用所有管道按钮，焦点移到弹层主按钮「再来一局」，`看看水路` 关闭弹层、展示通水状态与底部「再来一局 →」，焦点回到棋盘。弹层 `// FLOW_CONNECTED`、lime 标题「水路接通！」、`role="dialog" aria-modal="true"` 和 `aria-labelledby`；≤560px 弹层收紧间距 / 字号，320px 也不溢出棋盘。
+- 管道可访问性：棋盘容器 `role="group"`、`aria-label` 写明尺寸、`aria-describedby` 指向常驻的隐藏帮助文本；每个管道按钮 `aria-label` 写「第 x 行第 y 列，形态，点击顺时针旋转」，`focus-visible` 显示 lime 内描边；SVG 装饰层 `aria-hidden`。行/列与形态不只靠颜色表达，起点与终点用颜色 + 文案 + 角色三重区分；`prefers-reduced-motion` 下关闭旋转过渡、管道光晕过渡、弹层渐入、终端闪烁与 logo 的轨道/流动虚线动画。
 
 ### Hero 档案卡
 
@@ -174,8 +182,8 @@
 | ≤820px | Now 卡片变为单列；媒体区比例改为 16:7；游戏设置的本局摘要折到下一行 |
 | ≤760px | Header 高 68px；Hero 标题放大到约 31vw；字号与间距进入移动版节奏；游戏玩法区改为单列；游戏页导语折到标题下方 |
 | ≤700px | 记忆配对牌桌改用预设的移动列数（默认 4×3 为 3 列，其余为 4 列） |
-| ≤560px | 首屏按钮通栏；联系网格变单列；Now 媒体区改为 16:8；记忆配对设置区两个下拉并排、标签在上；2048 与游戏工具栏换行、统计标签只留中文；牌桌间距收紧到 8px；2048 弹层收紧内边距、字号与按钮高度 |
-| ≤380px | 事实网格变单列；进一步收紧极小屏标题与徽章字号；2048 工具栏内边距与棋盘外留白收紧 |
+| ≤560px | 首屏按钮通栏；联系网格变单列；Now 媒体区改为 16:8；三款小游戏设置栏改为移动布局（记忆配对两个下拉并排，管道难度的下拉独占一行）；工具栏换行、统计标签只留中文；2048 / 记忆牌桌间距收紧；2048 与管道通关弹层收紧内边距、字号与按钮高度；管道底部提示 / 通关行允许换行 |
+| ≤380px | 事实网格变单列；进一步收紧极小屏标题与徽章字号；2048 与管道工具栏内边距、棋盘外留白收紧 |
 
 每次视觉改动至少验证 320、390、768、1024、1440px：无横向溢出、无遮挡、无截断、无失效锚点或站内链接。移动端菜单需支持点击展开、Esc 关闭、点击链接关闭并锁定背景滚动；顶部五个导航项都应到达独立页面并能通过左上角品牌返回首页。
 
@@ -187,7 +195,8 @@
 - 复用内容区块（`src/components/section/`）：`about-section/index.tsx`、`now-section/index.tsx`、`writing-section/index.tsx`、`contact-section/index.tsx`
 - 有趣的东西列表：`src/app/fun/page.tsx`、`src/components/section/fun-section/index.tsx`
 - 首个游戏（记忆配对）：`src/app/fun/memory/page.tsx`、`src/components/game/memory-match/index.tsx`、`memory-match.module.css`、`logo.tsx`、`logo.module.css`
-- 第二个游戏（2048）：`src/app/fun/2048/page.tsx`、`src/components/game/2048/index.tsx`、`logic.ts`、`2048.module.css`、`logo.tsx`、`logo.module.css`；游戏 logo 注册表：`src/components/game/logos.tsx`；后续游戏按 `src/components/game/<game-name>/` 归类
+- 第二个游戏（2048）：`src/app/fun/2048/page.tsx`、`src/components/game/2048/index.tsx`、`logic.ts`、`2048.module.css`、`logo.tsx`、`logo.module.css`
+- 第三个游戏（管道连接）：`src/app/fun/pipes/page.tsx`、`src/components/game/pipes/index.tsx`、`logic.ts`、`pipes.module.css`、`logo.tsx`、`logo.module.css`；游戏 logo 注册表：`src/components/game/logos.tsx`；后续游戏按 `src/components/game/<game-name>/` 归类
 - 布局外壳（`src/components/layout/`）：子页面外壳 `subpage-shell/index.tsx`、`subpage-shell.module.css`；页脚 `site-footer/index.tsx`；导航 `site-header/index.tsx`、`site-header.module.css`；滚动显现 `page-effects/index.tsx`
 - 字体：`src/app/fonts.ts`、`src/app/fonts/*.woff2`
 - 可见文案：`src/data/site.ts`
